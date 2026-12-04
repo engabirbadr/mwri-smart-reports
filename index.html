@@ -122,7 +122,10 @@
           <button class="btn btn-blue" id="exportPngBtn" type="button">تصدير الإنفوجرافيك PNG</button>
           <button class="btn btn-light" id="printBtn" type="button">طباعة / حفظ PDF</button>
           <button class="btn btn-gold" id="exportExcelBtn" type="button">تصدير التقرير النهائي Excel</button>
-          <button class="btn btn-light" id="exportPublicJsonBtn" type="button">تجهيز ملف عرض التقرير (JSON)</button>
+          <button class="btn btn-light" id="exportPublicJsonBtn" type="button">تنزيل بيانات التقرير (JSON)</button>
+          <label class="subtle" for="githubPublishToken" style="display:block;width:100%;margin-top:10px">مفتاح النشر الخاص بمستودع العرض (يُستخدم في هذه الجلسة فقط)</label>
+          <input id="githubPublishToken" type="password" autocomplete="off" placeholder="الصقي مفتاح GitHub هنا" style="width:min(100%,520px);padding:10px;border:1px solid var(--line);border-radius:8px">
+          <button class="btn btn-primary" id="publishPublicReportBtn" type="button">نشر التقرير تلقائيًا على موقع العرض</button>
         </div>
       </section>
     </section>
