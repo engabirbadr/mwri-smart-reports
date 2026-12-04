@@ -417,14 +417,13 @@
     const maxTotal = Math.max(1, ...ranked.map(item => item.total));
 
     const pieces = [
-      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="إنفوجرافيك تنفيذي لمحاضر المخلفات والصرف الصحي">',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="إنفوجرافيك تنفيذي لمحاضر المخلفات والصرف الصحي">',
       '<defs>',
       '<linearGradient id="mwriHeader" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0C514E"/><stop offset="1" stop-color="#087F78"/></linearGradient>',
       '<filter id="mwriShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#173D59" flood-opacity=".09"/></filter>',
       '</defs>',
       '<rect width="' + w + '" height="' + h + '" fill="' + c.paper + '"/>',
       '<rect x="0" y="0" width="' + w + '" height="230" fill="url(#mwriHeader)"/>',
-      '<image href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" xlink:href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" x="28" y="10" width="190" height="190" preserveAspectRatio="xMidYMid meet"/>',
       svgText(3135, 55, 'وزارة الموارد المائية والري', 34, '#DCECF1', 'end', 650),
       svgText(3135, 125, 'تقرير محاضر إلقاء القمامة والمخلفات والصرف الصحي', 66, '#FFFFFF', 'end', 800),
       svgText(3135, 175, 'داخل المجاري المائية أو على الجسور — منذ صدور المنشور الوزاري حتى ' + getPeriodText(), 36, '#E2F2F1', 'end', 500),
@@ -565,7 +564,19 @@
     pieces.push('<line x1="55" y1="2270" x2="3145" y2="2270" stroke="' + c.line + '" stroke-width="2"/>');
     pieces.push(svgText(3135, 2290, 'وزارة الموارد المائية والري — تقرير تنفيذي حتى ' + getPeriodText(), 24, c.muted, 'end', 500));
     pieces.push('</svg>');
-    $('infographicPreview').innerHTML = pieces.join('');
+    const preview = $('infographicPreview');
+    preview.innerHTML = '<div class="infographic-render">' + pieces.join('') + '</div>';
+    const logoSource = window.MWRI_MINISTRY_LOGO_DATA_URL;
+    if (logoSource && logoSource.startsWith('data:image/png;base64,')) {
+      const logo = document.createElement('img');
+      logo.className = 'ministry-logo-overlay';
+      logo.alt = 'شعار وزارة الموارد المائية والري';
+      logo.src = logoSource;
+      logo.draggable = false;
+      preview.querySelector('.infographic-render').appendChild(logo);
+    } else {
+      console.error('MWRI logo data URI is missing or invalid.');
+    }
   }
   function setCell(sheet, address, value) {
     if (value == null || !Number.isFinite(Number(value))) {
@@ -1013,6 +1024,24 @@
       context.fillStyle = '#f5f8f6';
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const logoSource = window.MWRI_MINISTRY_LOGO_DATA_URL;
+      if (logoSource && logoSource.startsWith('data:image/png;base64,')) {
+        const logoImage = new Image();
+        await new Promise((resolve, reject) => {
+          logoImage.onload = resolve;
+          logoImage.onerror = () => reject(new Error('تعذر تحميل شعار الوزارة عند تصدير الإنفوجرافيك.'));
+          logoImage.src = logoSource;
+        });
+        context.drawImage(
+          logoImage,
+          28 * exportScale,
+          10 * exportScale,
+          190 * exportScale,
+          190 * exportScale
+        );
+      } else {
+        throw new Error('بيانات شعار الوزارة غير متاحة.');
+      }
       const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!png) throw new Error('تعذر إنشاء صورة PNG');
       const link = document.createElement('a');
