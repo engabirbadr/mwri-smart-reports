@@ -47,9 +47,9 @@
   function handleFiles(fileList) {
     selectedFiles = Array.from(fileList || []).filter(file => /\.(xlsx|xls)$/i.test(file.name));
     $('dashboard').style.display = 'none';
-    $('fileCount').textContent = selectedFiles.length ? `${selectedFiles.length} ملف Excel مختار` : 'لم يتم اختيار ملفات';
+    $('fileCount').textContent = selectedFiles.length ? `${toArabicDigits(selectedFiles.length)} ملف Excel مختار` : 'لم يتم اختيار ملفات';
     const preview = selectedFiles.slice(0, 3).map(file => file.name).join('، ');
-    $('fileNamesHint').textContent = selectedFiles.length > 3 ? `${preview} ... و${selectedFiles.length - 3} ملفات أخرى` : (preview || 'اختاري الملفات بعد فك ضغط الأرشيف');
+    $('fileNamesHint').textContent = selectedFiles.length > 3 ? `${preview} ... و${toArabicDigits(selectedFiles.length - 3)} ملفات أخرى` : (preview || 'اختاري الملفات بعد فك ضغط الأرشيف');
     setStatus(selectedFiles.length ? 'جاهزة للتحليل. اضغطي «تحليل الملفات وإعداد التقرير».' : 'لم يتم اختيار ملفات.');
     $('errorBox').style.display = 'none';
     checkLibrary();
@@ -89,7 +89,7 @@
 
     for (let i = 0; i < selectedFiles.length; i++) {
       const file = selectedFiles[i];
-      setStatus(`جارٍ تحليل الملف ${i + 1} من ${selectedFiles.length}: ${file.name}`);
+      setStatus(`جارٍ تحليل الملف ${toArabicDigits(i + 1)} من ${toArabicDigits(selectedFiles.length)}: ${file.name}`);
       try {
         const parsed = await parseOneFile(file);
         records.push(parsed);
@@ -200,8 +200,8 @@
     const metrics = getMetrics();
     const period = $('periodDate').value;
     $('reportPeriodLabel').textContent = period ? `التقرير حتى ${new Date(`${period}T12:00:00`).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'الفترة غير محددة';
-    $('kpiAdmins').textContent = `${metrics.adminCount} / 32`;
-    $('kpiAdminsFoot').textContent = `${Math.max(0, 32 - metrics.adminCount)} إدارة غير ممثلة بملف مطابق`;
+    $('kpiAdmins').textContent = `${toArabicDigits(metrics.adminCount)} / ${toArabicDigits(32)}`;
+    $('kpiAdminsFoot').textContent = `${toArabicDigits(Math.max(0, 32 - metrics.adminCount))} إدارة غير ممثلة بملف مطابق`;
     $('kpiGarbage').textContent = formatNumber(metrics.garbage.covered ? metrics.garbage.value : null);
     $('kpiGarbageFoot').textContent = `متاح من ${metrics.garbage.covered} إدارة`;
     $('kpiSewage').textContent = formatNumber(metrics.sewage.covered ? metrics.sewage.value : null);
@@ -248,7 +248,7 @@
       } else {
         svg += `<text x="${x + barW/2}" y="${bottom - 10}" text-anchor="middle" font-size="10" fill="#98a39d">—</text>`;
       }
-      svg += `<text x="${left + i*group + group/2}" y="199" text-anchor="middle" font-size="11" fill="#5f6d65">${safeText(MONTH_NAMES[d.label] || d.label)}</text>`;
+      svg += `<text x="${left + i*group + group/2}" y="199" text-anchor="middle" font-size="11" fill="#5f6d65">${safeText(toArabicDigits(MONTH_NAMES[d.label] || d.label))}</text>`;
     });
     svg += '</svg>';
     return svg;
@@ -274,7 +274,7 @@
         const bh = val / max * chartH;
         svg += `<rect x="${x}" y="${bottom - bh}" width="${bw}" height="${Math.max(1,bh)}" rx="3" fill="${color}"/>`;
       });
-      svg += `<text x="${left + i*group + group/2}" y="199" text-anchor="middle" font-size="11" fill="#5f6d65">${safeText(MONTH_NAMES[d.month] || d.month)}</text>`;
+      svg += `<text x="${left + i*group + group/2}" y="199" text-anchor="middle" font-size="11" fill="#5f6d65">${safeText(toArabicDigits(MONTH_NAMES[d.month] || d.month))}</text>`;
     });
     svg += '</svg>';
     return svg;
@@ -297,7 +297,7 @@
       const s = record.cumulative.sewage;
       const c = (record.collections.garbage || 0) + (record.collections.sewage || 0);
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td class="num">${index + 1}</td>
+      tr.innerHTML = `<td class="num">${toArabicDigits(index + 1)}</td>
         <td>${safeText(record.adminName)}</td><td class="num">${formatNumber(g)}</td><td class="num">${formatNumber(s)}</td>
         <td class="num total-chip">${g != null && s != null ? formatNumber(g + s) : formatNumber((g ?? 0) + (s ?? 0)) + '*'}</td><td class="num">${formatCurrency(c)}</td>
         <td><span class="status-pill ${status.className}">${status.text}</span></td>`;
@@ -318,9 +318,9 @@
     const missingNames = ADMIN_DEFS.filter(admin => !metrics.unique.some(record => record.adminId === admin.id)).map(admin => admin.name);
     const reviewRecords = records.filter(record => record.warnings.length || record.duplicate || !record.adminId);
     const completeCount = metrics.unique.filter(record => recordStatus(record).text === 'مكتمل').length;
-    $('qualityComplete').textContent = completeCount;
-    $('qualityReview').textContent = reviewRecords.length + fileErrors.length;
-    $('qualityMissing').textContent = 32 - matched;
+    $('qualityComplete').textContent = toArabicDigits(completeCount);
+    $('qualityReview').textContent = toArabicDigits(reviewRecords.length + fileErrors.length);
+    $('qualityMissing').textContent = toArabicDigits(32 - matched);
 
     const list = [];
     if (missingNames.length) list.push(`الإدارات غير المحملة أو غير المطابقة: ${missingNames.join('، ')}`);
@@ -343,7 +343,7 @@
     }
     list.push('قاعدة القراءة: تستخدم المنظومة القيم المكتوبة في صف الإجمالي أسفل الأعمدة؛ ولا تجمع صفوف المحاضر التفصيلية بدلًا من الإجمالي. أي خانة فارغة في صف الإجمالي تُحتسب صفرًا.');
     if (fileErrors.length) list.push(`تعذر تحليل ${fileErrors.length} ملفًا؛ راجعي رسالة الخطأ أعلى الصفحة.`);
-    $('qualityList').innerHTML = list.length ? list.map(item => `<li>${safeText(item)}</li>`).join('') : '<li>لم تظهر ملاحظات بنيوية أساسية في الملفات التي تم تحليلها.</li>';
+    $('qualityList').innerHTML = list.length ? list.map(item => `<li>${safeText(toArabicDigits(item))}</li>`).join('') : '<li>لم تظهر ملاحظات بنيوية أساسية في الملفات التي تم تحليلها.</li>';
 
     const audit = $('auditTableBody');
     audit.innerHTML = '';
