@@ -972,7 +972,7 @@
 
     const monthlyRows = [['الشهر', 'محاضر المخلفات', 'محاضر الصرف الصحي', 'الإجمالي الشهري', 'الإدارات التي يتوفر لها بيان', 'من أصل']];
     metrics.monthly.forEach(item => monthlyRows.push([
-      MONTH_NAMES[item.month] || item.month, item.garbage, item.sewage, item.total, item.covered, metrics.adminCount
+      monthLabel(item.month), item.garbage, item.sewage, item.total, item.covered, metrics.adminCount
     ]));
     appendSheet(wb, 'التفاصيل الشهرية', monthlyRows, [18, 20, 20, 18, 24, 14]);
 
@@ -982,7 +982,7 @@
     chartSheetRows[2][15] = 'مقارنة محاضر المخلفات والصرف الصحي';
     chartSheetRows[24] = ['الشهر', 'محاضر المخلفات', 'محاضر الصرف الصحي', 'إجمالي المحاضر'];
     metrics.monthly.forEach(item => chartSheetRows.push([
-      MONTH_NAMES[item.month] || item.month, item.garbage, item.sewage, item.total
+      monthLabel(item.month), item.garbage, item.sewage, item.total
     ]));
     appendSheet(wb, 'الرسوم الشهرية', chartSheetRows, Array.from({ length: 30 }, () => 14));
     const chartSheet = wb.Sheets['الرسوم الشهرية'];
