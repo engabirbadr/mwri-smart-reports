@@ -265,7 +265,7 @@
     monthly.forEach((d, i) => {
       const bw = Math.min(21, group * .24);
       const start = left + i * group + group / 2 - bw - 2;
-      [[d.garbage, '#075B9A', start], [d.sewage, '#861D40', start + bw + 4]].forEach(([val, color, x]) => {
+      [[d.garbage, '#075B9A', start], [d.sewage, '#7A173E', start + bw + 4]].forEach(([val, color, x]) => {
         if (val == null) return;
         const bh = val / max * chartH;
         svg += `<rect x="${x}" y="${bottom - bh}" width="${bw}" height="${Math.max(1,bh)}" rx="3" fill="${color}"/>`;
@@ -385,10 +385,10 @@
     const w = 3200, h = 2263;
     const c = {
       navy: '#123B5D', navyDeep: '#0C2D49',
-      blue: '#075B9A', wine: '#861D40', teal: '#007C72',
+      blue: '#075B9A', wine: '#7A173E', teal: '#007C72',
       ink: '#172E40', muted: '#506477', line: '#D4DEE7',
       paper: '#F3F6F9', white: '#FFFFFF',
-      paleBlue: '#E1EFFB', paleWine: '#F6E8ED',
+      paleBlue: '#E1EFFB', paleWine: '#F5E7ED',
       paleTeal: '#E1F2EF', paleNavy: '#E4EBF3'
     };
     const unique = metrics.unique || [];
@@ -420,12 +420,12 @@
       '<rect width="' + w + '" height="' + h + '" fill="' + c.paper + '"/>',
       '<rect x="0" y="0" width="' + w + '" height="175" fill="url(#mwriHeader)"/>',
       '<image href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" x="34" y="7" width="164" height="160" preserveAspectRatio="xMidYMid meet"/>',
-      svgText(3135, 52, 'وزارة الموارد المائية والري', 30, '#DCECF1', 'end', 650),
-      svgText(3135, 108, 'تقرير محاضر إلقاء القمامة والمخلفات والصرف الصحي', 54, '#FFFFFF', 'end', 800),
-      svgText(3135, 148, 'داخل المجاري المائية أو على الجسور — منذ صدور المنشور الوزاري حتى ' + getPeriodText(), 27, '#E2F2F1', 'end', 500),
-      svgText(220, 72, 'لوحة المؤشرات التنفيذية', 28, '#E5F4F4', 'start', 700),
-      svgText(220, 118, metrics.adminCount + ' / 32', 46, '#FFFFFF', 'start', 800),
-      svgText(220, 150, 'إدارة تم تحليل ملفاتها', 22, '#E5F4F4', 'start', 600)
+      svgText(3135, 52, 'وزارة الموارد المائية والري', 34, '#DCECF1', 'end', 650),
+      svgText(3135, 108, 'تقرير محاضر إلقاء القمامة والمخلفات والصرف الصحي', 66, '#FFFFFF', 'end', 800),
+      svgText(3135, 148, 'داخل المجاري المائية أو على الجسور — منذ صدور المنشور الوزاري حتى ' + getPeriodText(), 30, '#E2F2F1', 'end', 500),
+      svgText(220, 72, 'لوحة المؤشرات التنفيذية', 32, '#E5F4F4', 'start', 700),
+      svgText(220, 118, metrics.adminCount + ' / 32', 50, '#FFFFFF', 'start', 800),
+      svgText(220, 150, 'إدارة تم تحليل ملفاتها', 24, '#E5F4F4', 'start', 600)
     ];
 
     // Four large executive KPI cards.
@@ -440,41 +440,41 @@
       const x = cardX + i * (cardW + cardGap);
       pieces.push('<rect x="' + x + '" y="' + cardY + '" width="' + cardW + '" height="' + cardH + '" rx="20" fill="' + card.fill + '" stroke="' + c.line + '" stroke-width="2" filter="url(#mwriShadow)"/>');
       pieces.push('<rect x="' + (x + cardW - 10) + '" y="' + (cardY + 19) + '" width="8" height="' + (cardH - 38) + '" rx="4" fill="' + card.accent + '"/>');
-      pieces.push(svgText(x + cardW - 34, cardY + 44, card.label, 34, c.muted, 'end', 700));
-      pieces.push(svgText(x + cardW - 34, cardY + 108, card.value, card.value.length > 14 ? 48 : 60, card.accent, 'end', 800));
-      pieces.push(svgText(x + cardW - 34, cardY + 142, card.note, 22, c.muted, 'end', 500));
+      pieces.push(svgText(x + cardW - 34, cardY + 44, card.label, 38, c.muted, 'end', 700));
+      pieces.push(svgText(x + cardW - 34, cardY + 108, card.value, card.value.length > 14 ? 52 : 66, card.accent, 'end', 800));
+      pieces.push(svgText(x + cardW - 34, cardY + 142, card.note, 24, c.muted, 'end', 500));
     });
 
     // Main chart: 32 administrations, sorted strictly high-to-low by total cumulative cases.
     const chart = { x: 50, y: 400, w: 2070, h: 1800 };
     pieces.push('<rect x="' + chart.x + '" y="' + chart.y + '" width="' + chart.w + '" height="' + chart.h + '" rx="22" fill="' + c.white + '" stroke="' + c.line + '" stroke-width="2" filter="url(#mwriShadow)"/>');
-    pieces.push(svgText(chart.x + chart.w - 35, chart.y + 66, 'ترتيب الإدارات تنازليًا حسب إجمالي المحاضر', 49, c.ink, 'end', 800));
-    pieces.push(svgText(chart.x + chart.w - 35, chart.y + 109, 'إجمالي كل إدارة = محاضر المخلفات + محاضر الصرف الصحي', 28, c.muted, 'end', 500));
+    pieces.push(svgText(chart.x + chart.w - 35, chart.y + 66, 'ترتيب الإدارات تنازليًا حسب إجمالي المحاضر', 56, c.ink, 'end', 800));
+    pieces.push(svgText(chart.x + chart.w - 35, chart.y + 109, 'إجمالي كل إدارة = محاضر المخلفات + محاضر الصرف الصحي', 32, c.muted, 'end', 500));
 
     const legendY = chart.y + 145;
     pieces.push('<rect x="' + (chart.x + chart.w - 240) + '" y="' + (legendY - 17) + '" width="22" height="22" rx="5" fill="' + c.blue + '"/>');
-    pieces.push(svgText(chart.x + chart.w - 258, legendY + 4, 'المخلفات', 30, c.muted, 'end', 650));
+    pieces.push(svgText(chart.x + chart.w - 258, legendY + 4, 'المخلفات', 34, c.muted, 'end', 650));
     pieces.push('<rect x="' + (chart.x + chart.w - 435) + '" y="' + (legendY - 17) + '" width="22" height="22" rx="5" fill="' + c.wine + '"/>');
-    pieces.push(svgText(chart.x + chart.w - 453, legendY + 4, 'الصرف الصحي', 30, c.muted, 'end', 650));
+    pieces.push(svgText(chart.x + chart.w - 453, legendY + 4, 'الصرف الصحي', 34, c.muted, 'end', 650));
 
     const labelX = chart.x + 465;
     const barX = chart.x + 505;
     const barW = 1180;
     const rowTop = chart.y + 205;
-    const rowH = 48;
+    const rowH = 49;
     const barH = 29;
     const gridBottom = rowTop + rowH * Math.max(1, ranked.length) - 5;
 
     for (let i = 0; i <= 4; i++) {
       const x = barX + barW * i / 4;
       pieces.push('<line x1="' + x + '" y1="' + (rowTop - 25) + '" x2="' + x + '" y2="' + gridBottom + '" stroke="#DCE5EC" stroke-width="2"/>');
-      pieces.push(svgText(x, rowTop - 38, formatNumber(maxTotal * i / 4), 23, '#607789', 'middle', 600));
+      pieces.push(svgText(x, rowTop - 38, formatNumber(maxTotal * i / 4), 26, '#607789', 'middle', 600));
     }
 
     ranked.forEach((item, i) => {
       const y = rowTop + i * rowH;
       if (i % 2 === 0) pieces.push('<rect x="' + (chart.x + 18) + '" y="' + (y - 4) + '" width="' + (chart.w - 36) + '" height="' + rowH + '" rx="6" fill="#F5F8FA"/>');
-      pieces.push(svgText(labelX, y + 32, (i + 1) + '. ' + shortAdminName(item.record.adminName), 38, i < 5 ? '#133F63' : '#334C60', 'end', i < 5 ? 800 : 600));
+      pieces.push(svgText(labelX, y + 32, (i + 1) + '. ' + shortAdminName(item.record.adminName), 44, i < 5 ? '#133F63' : '#334C60', 'end', i < 5 ? 800 : 600));
 
       const garbageWidth = item.garbage / maxTotal * barW;
       const sewageWidth = item.sewage / maxTotal * barW;
@@ -487,7 +487,7 @@
         pieces.push('<rect x="' + cursor + '" y="' + (y + 7) + '" width="' + Math.max(2, sewageWidth) + '" height="' + barH + '" rx="5" fill="' + c.wine + '"/>');
         cursor += sewageWidth;
       }
-      pieces.push(svgText(Math.min(barX + barW + 95, cursor + 18), y + 32, formatNumber(item.total), 33, c.ink, 'start', i < 5 ? 800 : 650));
+      pieces.push(svgText(Math.min(barX + barW + 95, cursor + 18), y + 32, formatNumber(item.total), 38, c.ink, 'start', i < 5 ? 800 : 650));
     });
 
     if (!ranked.length) pieces.push(svgText(chart.x + chart.w / 2, chart.y + chart.h / 2, 'لا توجد إدارات لعرضها', 28, c.muted, 'middle', 600));
@@ -495,8 +495,8 @@
     // Right-hand executive summary.
     const side = { x: 2150, y: 400, w: 1000, h: 1800 };
     pieces.push('<rect x="' + side.x + '" y="' + side.y + '" width="' + side.w + '" height="' + side.h + '" rx="22" fill="' + c.white + '" stroke="' + c.line + '" stroke-width="2" filter="url(#mwriShadow)"/>');
-    pieces.push(svgText(side.x + side.w - 35, side.y + 68, 'موقف الإدارات', 49, c.ink, 'end', 800));
-    pieces.push(svgText(side.x + side.w - 35, side.y + 112, 'وفق القيم التراكمية المسجلة في صفوف الإجمالي', 27, c.muted, 'end', 500));
+    pieces.push(svgText(side.x + side.w - 35, side.y + 68, 'موقف الإدارات', 56, c.ink, 'end', 800));
+    pieces.push(svgText(side.x + side.w - 35, side.y + 112, 'وفق القيم التراكمية المسجلة في صفوف الإجمالي', 32, c.muted, 'end', 500));
 
     const cx = side.x + 220, cy = side.y + 300, radius = 132, stroke = 40;
     const circumference = 2 * Math.PI * radius;
@@ -506,8 +506,8 @@
     if (activeLength > 0) {
       pieces.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + radius + '" fill="none" stroke="' + c.teal + '" stroke-width="' + stroke + '" stroke-dasharray="' + activeLength + ' ' + (circumference - activeLength) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>');
     }
-    pieces.push(svgText(cx, cy - 4, String(active), 56, c.navy, 'middle', 800));
-    pieces.push(svgText(cx, cy + 34, 'من ' + ranked.length, 26, c.muted, 'middle', 650));
+    pieces.push(svgText(cx, cy - 4, String(active), 64, c.navy, 'middle', 800));
+    pieces.push(svgText(cx, cy + 34, 'من ' + ranked.length, 30, c.muted, 'middle', 650));
 
     const infoX = side.x + side.w - 40;
     const infoItems = [
@@ -517,34 +517,34 @@
     ];
     infoItems.forEach(item => {
       pieces.push('<rect x="' + (side.x + 505) + '" y="' + (item.y - 18) + '" width="20" height="20" rx="4" fill="' + item.color + '"/>');
-      pieces.push(svgText(infoX, item.y, item.text, 30, c.ink, 'end', 650));
+      pieces.push(svgText(infoX, item.y, item.text, 34, c.ink, 'end', 650));
     });
 
     pieces.push('<line x1="' + (side.x + 30) + '" y1="' + (side.y + 495) + '" x2="' + (side.x + side.w - 30) + '" y2="' + (side.y + 495) + '" stroke="' + c.line + '" stroke-width="2"/>');
-    pieces.push(svgText(infoX, side.y + 575, 'أعلى خمس إدارات', 44, c.ink, 'end', 800));
-    pieces.push(svgText(infoX, side.y + 620, 'مرتبة من الأكبر إلى الأصغر', 27, c.muted, 'end', 500));
+    pieces.push(svgText(infoX, side.y + 575, 'أعلى خمس إدارات', 50, c.ink, 'end', 800));
+    pieces.push(svgText(infoX, side.y + 620, 'مرتبة من الأكبر إلى الأصغر', 32, c.muted, 'end', 500));
 
     topFive.forEach((item, i) => {
       const y = side.y + 715 + i * 84;
       const fill = i === 0 ? '#E6F0F8' : (i % 2 === 0 ? '#F5F8FA' : '#FFFFFF');
       pieces.push('<rect x="' + (side.x + 28) + '" y="' + (y - 35) + '" width="' + (side.w - 56) + '" height="64" rx="12" fill="' + fill + '" stroke="#E3EAF0"/>');
       pieces.push('<circle cx="' + (side.x + side.w - 62) + '" cy="' + (y - 3) + '" r="22" fill="' + (i === 0 ? c.navy : '#DCE6EF') + '"/>');
-      pieces.push(svgText(side.x + side.w - 62, y + 7, String(i + 1), 27, i === 0 ? '#FFFFFF' : c.navy, 'middle', 800));
-      pieces.push(svgText(side.x + side.w - 104, y + 7, shortAdminName(item.record.adminName), 34, c.ink, 'end', i === 0 ? 800 : 650));
-      pieces.push(svgText(side.x + 55, y + 7, formatNumber(item.total), 35, i === 0 ? c.blue : c.navy, 'start', 800));
+      pieces.push(svgText(side.x + side.w - 62, y + 7, String(i + 1), 30, i === 0 ? '#FFFFFF' : c.navy, 'middle', 800));
+      pieces.push(svgText(side.x + side.w - 104, y + 7, shortAdminName(item.record.adminName), 40, c.ink, 'end', i === 0 ? 800 : 650));
+      pieces.push(svgText(side.x + 55, y + 7, formatNumber(item.total), 40, i === 0 ? c.blue : c.navy, 'start', 800));
     });
 
     const leaderY = side.y + 1195;
     pieces.push('<rect x="' + (side.x + 28) + '" y="' + leaderY + '" width="' + (side.w - 56) + '" height="480" rx="18" fill="#EAF2F7" stroke="#D8E5ED" stroke-width="2"/>');
-    pieces.push(svgText(infoX - 5, leaderY + 78, 'الإدارة الأعلى في عدد المحاضر', 33, c.muted, 'end', 650));
-    pieces.push(svgText(infoX - 5, leaderY + 165, leader ? shortAdminName(leader.record.adminName) : '—', 52, c.navy, 'end', 800));
-    pieces.push(svgText(infoX - 5, leaderY + 260, leader ? formatNumber(leader.total) : '—', 78, c.teal, 'end', 800));
-    pieces.push(svgText(infoX - 5, leaderY + 320, leader ? leaderShare.toFixed(1) + '٪ من إجمالي المحاضر' : '', 30, c.muted, 'end', 500));
-    pieces.push(svgText(infoX - 5, leaderY + 415, 'القيم الفارغة في صفوف الإجمالي تُحسب صفرًا', 27, c.ink, 'end', 600));
+    pieces.push(svgText(infoX - 5, leaderY + 78, 'الإدارة الأعلى في عدد المحاضر', 38, c.muted, 'end', 650));
+    pieces.push(svgText(infoX - 5, leaderY + 165, leader ? shortAdminName(leader.record.adminName) : '—', 58, c.navy, 'end', 800));
+    pieces.push(svgText(infoX - 5, leaderY + 260, leader ? formatNumber(leader.total) : '—', 88, c.teal, 'end', 800));
+    pieces.push(svgText(infoX - 5, leaderY + 320, leader ? leaderShare.toFixed(1) + '٪ من إجمالي المحاضر' : '', 34, c.muted, 'end', 500));
+    pieces.push(svgText(infoX - 5, leaderY + 415, 'القيم الفارغة في صفوف الإجمالي تُحسب صفرًا', 32, c.ink, 'end', 600));
 
     pieces.push('<line x1="55" y1="2225" x2="3145" y2="2225" stroke="' + c.line + '" stroke-width="2"/>');
-    pieces.push(svgText(3135, 2250, 'المصدر: صفوف الإجمالي في ملفات الإدارات. الخانات الفارغة تُحتسب صفرًا. الملفات التي لا تحتوي على صف إجمالي واضح تظهر في مراجعة جودة البيانات.', 21, c.muted, 'end', 500));
-    pieces.push(svgText(70, 2250, 'تقرير تنفيذي مولّد آليًا', 19, '#718494', 'start', 500));
+    pieces.push(svgText(3135, 2250, 'المصدر: صفوف الإجمالي في ملفات الإدارات. الخانات الفارغة تُحتسب صفرًا. الملفات التي لا تحتوي على صف إجمالي واضح تظهر في مراجعة جودة البيانات.', 25, c.muted, 'end', 500));
+    pieces.push(svgText(70, 2250, 'تقرير تنفيذي مولّد آليًا', 22, '#718494', 'start', 500));
     pieces.push('</svg>');
     $('infographicPreview').innerHTML = pieces.join('');
   }
@@ -583,9 +583,12 @@
         tag.replace(/>$/, '') + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
       );
     }
-    if (!sheetXml.includes('<drawing')) {
+    if (!/(?:<\w+:)?drawing\b/.test(sheetXml)) {
       sheetXml = sheetXml.replace(/<\/((?:[A-Za-z0-9]+:)?worksheet)>/,
-        (_match, closingTag) => '<drawing r:id="rIdMWRILogo"/></' + closingTag + '>'
+        (_match, closingTag) => {
+          const tagPrefix = closingTag.includes(':') ? closingTag.split(':')[0] + ':' : '';
+          return '<' + tagPrefix + 'drawing r:id="rIdMWRILogo"/></' + closingTag + '>';
+        }
       );
     }
     zip.file(sheetPath, sheetXml);
