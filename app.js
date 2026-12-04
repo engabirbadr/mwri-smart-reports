@@ -31,8 +31,11 @@
 
   function checkLibrary() {
     const ok = !!(window.XLSX && window.XLSX.version && window.XLSX.utils && window.XLSX.read);
-    $('libraryStatus').textContent = ok ? `مكتبة Excel جاهزة — الإصدار ${window.XLSX.version}` : 'مكتبة Excel غير محملة؛ ضعي xlsx.full.min.js بجوار index.html';
-    $('libraryStatus').style.color = ok ? '#2f6f58' : '#a9433c';
+    const logoExportReady = !!(window.JSZip && window.MWRI_MINISTRY_LOGO_PNG_BASE64);
+    $('libraryStatus').textContent = ok
+      ? `مكتبة Excel جاهزة — الإصدار ${window.XLSX.version}${logoExportReady ? ' — شعار الإنفوجرافيك وExcel جاهز' : ' — تنبيه: تضمين الشعار في Excel غير جاهز'}`
+      : 'مكتبة Excel غير محملة؛ ضعي xlsx.full.min.js بجوار index.html';
+    $('libraryStatus').style.color = ok && logoExportReady ? '#2f6f58' : '#a9433c';
     $('processBtn').disabled = !ok || selectedFiles.length === 0;
     return ok;
   }
