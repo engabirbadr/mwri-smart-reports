@@ -843,6 +843,50 @@
     });
   }
 
+  function exportPublicReportJson() {
+    if (!records.length) {
+      showError('حللي ملفات الإدارات أولًا قبل تجهيز ملف العرض.');
+      return;
+    }
+    const metrics = getMetrics();
+    const periodValue = $('periodDate').value || '';
+    const reportKey = periodValue ? periodValue.slice(0, 7) : 'report';
+    const reportData = {
+      published: true,
+      title: 'متابعة محاضر التلوث بالمجارى المائية',
+      subtitle: 'ملخص موحد لنتائج الإدارات العامة للري',
+      period: getPeriodText(),
+      metrics: {
+        adminsCount: metrics.adminCount,
+        garbageTotal: metrics.garbage.covered ? metrics.garbage.value : null,
+        sewageTotal: metrics.sewage.covered ? metrics.sewage.value : null,
+        collectionsTotal: metrics.collections.value
+      },
+      monthly: metrics.monthly.map(item => ({
+        month: item.month,
+        label: MONTH_NAMES[item.month] || String(item.month),
+        garbage: item.garbage,
+        sewage: item.sewage,
+        total: item.total
+      })),
+      administrations: metrics.unique.map(record => ({
+        name: record.adminName,
+        garbage: record.cumulative && record.cumulative.garbage != null ? record.cumulative.garbage : null,
+        sewage: record.cumulative && record.cumulative.sewage != null ? record.cumulative.sewage : null,
+        collections: (Number(record.collections && record.collections.garbage) || 0) +
+          (Number(record.collections && record.collections.sewage) || 0)
+      }))
+    };
+    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = reportKey + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setStatus('تم تجهيز ملف بيانات العرض ' + reportKey + '.json. ارفعيه إلى مجلد reports في مستودع العرض الجديد.');
+  }
+
   async function exportExcel() {
     if (!records.length) return;
     if (!window.MWRI_TEMPLATE_B64) {
@@ -1058,6 +1102,7 @@
   $('adminSearch').addEventListener('input', () => renderAdminTable(getMetrics()));
   $('showAllRowsBtn').addEventListener('click', () => { $('adminSearch').value = ''; renderAdminTable(getMetrics()); });
   $('exportExcelBtn').addEventListener('click', exportExcel);
+  $('exportPublicJsonBtn').addEventListener('click', exportPublicReportJson);
   $('exportPngBtn').addEventListener('click', exportInfographicPng);
   $('printBtn').addEventListener('click', () => window.print());
   $('periodDate').addEventListener('change', () => { if (records.length) renderDashboard(); });
