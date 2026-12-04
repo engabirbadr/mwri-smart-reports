@@ -265,7 +265,7 @@
     monthly.forEach((d, i) => {
       const bw = Math.min(21, group * .24);
       const start = left + i * group + group / 2 - bw - 2;
-      [[d.garbage, '#075B9A', start], [d.sewage, '#7A173E', start + bw + 4]].forEach(([val, color, x]) => {
+      [[d.garbage, '#167A73', start], [d.sewage, '#7A173E', start + bw + 4]].forEach(([val, color, x]) => {
         if (val == null) return;
         const bh = val / max * chartH;
         svg += `<rect x="${x}" y="${bottom - bh}" width="${bw}" height="${Math.max(1,bh)}" rx="3" fill="${color}"/>`;
@@ -422,7 +422,7 @@
       '<image href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" x="20" y="5" width="220" height="220" preserveAspectRatio="xMidYMid meet"/>',
       svgText(3135, 55, 'وزارة الموارد المائية والري', 34, '#DCECF1', 'end', 650),
       svgText(3135, 125, 'تقرير محاضر إلقاء القمامة والمخلفات والصرف الصحي', 66, '#FFFFFF', 'end', 800),
-      svgText(3135, 175, 'داخل المجاري المائية أو على الجسور — منذ صدور المنشور الوزاري حتى ' + getPeriodText(), 30, '#E2F2F1', 'end', 500),
+      svgText(3135, 175, 'داخل المجاري المائية أو على الجسور — منذ صدور المنشور الوزاري حتى ' + getPeriodText(), 36, '#E2F2F1', 'end', 500),
       svgText(275, 70, 'إجمالي عدد الإدارات', 30, '#E5F4F4', 'start', 700),
       svgText(275, 132, '32 إدارة عامة', 48, '#FFFFFF', 'start', 800)
     ];
@@ -448,19 +448,13 @@
     const chart = { x: 50, y: 445, w: 2070, h: 1800 };
     pieces.push('<rect x="' + chart.x + '" y="' + chart.y + '" width="' + chart.w + '" height="' + chart.h + '" rx="22" fill="' + c.white + '" stroke="' + c.line + '" stroke-width="2" filter="url(#mwriShadow)"/>');
     pieces.push(svgText(chart.x + chart.w - 35, chart.y + 66, 'ترتيب الإدارات تنازليًا حسب إجمالي المحاضر', 56, c.ink, 'end', 800));
-    pieces.push(svgText(chart.x + chart.w - 35, chart.y + 109, 'ترتيب تنازلي وفق إجمالي محاضر المخلفات والصرف الصحي', 28, c.muted, 'end', 500));
-
-    const legendY = chart.y + 145;
-    pieces.push('<rect x="' + (chart.x + chart.w - 240) + '" y="' + (legendY - 17) + '" width="22" height="22" rx="5" fill="' + c.blue + '"/>');
-    pieces.push(svgText(chart.x + chart.w - 258, legendY + 4, 'المخلفات', 34, c.muted, 'end', 650));
-    pieces.push('<rect x="' + (chart.x + chart.w - 435) + '" y="' + (legendY - 17) + '" width="22" height="22" rx="5" fill="' + c.wine + '"/>');
-    pieces.push(svgText(chart.x + chart.w - 453, legendY + 4, 'الصرف الصحي', 34, c.muted, 'end', 650));
+    pieces.push(svgText(chart.x + chart.w - 35, chart.y + 132, 'ترتيب تنازلي وفق إجمالي محاضر المخلفات والصرف الصحي', 30, c.muted, 'end', 500));
 
     const labelX = chart.x + 465;
     const barX = chart.x + 505;
     const barW = 1180;
-    const rowTop = chart.y + 205;
-    const rowH = 49;
+    const rowTop = chart.y + 240;
+    const rowH = 45;
     const barH = 29;
     const gridBottom = rowTop + rowH * Math.max(1, ranked.length) - 5;
 
@@ -488,6 +482,12 @@
       }
       pieces.push(svgText(Math.min(barX + barW + 95, cursor + 18), y + 32, formatNumber(item.total), 38, c.ink, 'start', i < 5 ? 800 : 650));
     });
+
+    const legendY = chart.y + 1738;
+    pieces.push('<rect x="' + (chart.x + chart.w - 270) + '" y="' + (legendY - 19) + '" width="30" height="30" rx="6" fill="' + c.blue + '"/>');
+    pieces.push(svgText(chart.x + chart.w - 292, legendY + 7, 'المخلفات', 32, c.ink, 'end', 700));
+    pieces.push('<rect x="' + (chart.x + chart.w - 610) + '" y="' + (legendY - 19) + '" width="30" height="30" rx="6" fill="' + c.wine + '"/>');
+    pieces.push(svgText(chart.x + chart.w - 632, legendY + 7, 'الصرف الصحي', 32, c.ink, 'end', 700));
 
     if (!ranked.length) pieces.push(svgText(chart.x + chart.w / 2, chart.y + chart.h / 2, 'لا توجد إدارات لعرضها', 28, c.muted, 'middle', 600));
 
@@ -646,6 +646,172 @@
     });
   }
 
+
+  async function svgContainerToPngBase64(container, outputWidth = 1500, addComparisonLegend = false) {
+    const sourceSvg = container ? container.querySelector('svg') : null;
+    if (!sourceSvg) return null;
+
+    const clone = sourceSvg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const viewBox = sourceSvg.viewBox && sourceSvg.viewBox.baseVal;
+    const sourceWidth = viewBox && viewBox.width ? viewBox.width : 640;
+    const sourceHeight = viewBox && viewBox.height ? viewBox.height : 215;
+    const extraHeight = addComparisonLegend ? 44 : 0;
+    const outputHeight = Math.round(outputWidth * (sourceHeight + extraHeight) / sourceWidth);
+
+    if (addComparisonLegend) {
+      clone.setAttribute('viewBox', '0 0 ' + sourceWidth + ' ' + (sourceHeight + extraHeight));
+      const ns = 'http://www.w3.org/2000/svg';
+      const group = document.createElementNS(ns, 'g');
+      const makeRect = (x, color) => {
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', String(x));
+        rect.setAttribute('y', String(sourceHeight + 13));
+        rect.setAttribute('width', '15');
+        rect.setAttribute('height', '15');
+        rect.setAttribute('rx', '3');
+        rect.setAttribute('fill', color);
+        group.appendChild(rect);
+      };
+      const makeText = (x, text) => {
+        const node = document.createElementNS(ns, 'text');
+        node.setAttribute('x', String(x));
+        node.setAttribute('y', String(sourceHeight + 27));
+        node.setAttribute('text-anchor', 'end');
+        node.setAttribute('direction', 'rtl');
+        node.setAttribute('font-family', 'Segoe UI,Tahoma,Arial,sans-serif');
+        node.setAttribute('font-size', '15');
+        node.setAttribute('font-weight', '600');
+        node.setAttribute('fill', '#263B49');
+        node.textContent = text;
+        group.appendChild(node);
+      };
+      makeRect(sourceWidth - 250, '#167A73');
+      makeText(sourceWidth - 260, 'محاضر المخلفات');
+      makeRect(sourceWidth - 80, '#7A173E');
+      makeText(sourceWidth - 90, 'محاضر الصرف الصحي');
+      clone.appendChild(group);
+    }
+
+    clone.setAttribute('width', String(outputWidth));
+    clone.setAttribute('height', String(outputHeight));
+    const markup = new XMLSerializer().serializeToString(clone);
+    const svgBlob = new Blob([markup], { type: 'image/svg+xml;charset=utf-8' });
+    const objectUrl = URL.createObjectURL(svgBlob);
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('تعذر تحويل الرسم الشهري إلى صورة.'));
+        image.src = objectUrl;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = outputWidth;
+      canvas.height = outputHeight;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#FFFFFF';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, outputWidth, outputHeight);
+      return canvas.toDataURL('image/png').split(',')[1];
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  async function embedMonthlyChartImagesInXlsx(xlsxBlob, sheetIndex, chartImages) {
+    if (!window.JSZip) throw new Error('مكتبة JSZip غير محملة لإضافة الرسوم الشهرية إلى Excel.');
+    const images = (chartImages || []).filter(item => item && item.base64);
+    if (!images.length) return xlsxBlob;
+
+    const zip = await window.JSZip.loadAsync(xlsxBlob);
+    const sheetNumber = Math.max(1, Number(sheetIndex) + 1);
+    const sheetPath = 'xl/worksheets/sheet' + sheetNumber + '.xml';
+    const sheetFile = zip.file(sheetPath);
+    if (!sheetFile) throw new Error('لم يتم العثور على ورقة الرسوم الشهرية داخل ملف Excel.');
+
+    let sheetXml = await sheetFile.async('string');
+    if (!sheetXml.includes('xmlns:r=')) {
+      sheetXml = sheetXml.replace(/<([A-Za-z0-9]+:)?worksheet\b/, tag =>
+        tag.replace(/>$/, '') + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      );
+    }
+    if (!/(?:<\w+:)?drawing\b/.test(sheetXml)) {
+      sheetXml = sheetXml.replace(/<\/((?:[A-Za-z0-9]+:)?worksheet)>/, (_match, closingTag) => {
+        const prefix = closingTag.includes(':') ? closingTag.split(':')[0] + ':' : '';
+        return '<' + prefix + 'drawing r:id="rIdMonthlyCharts"/></' + closingTag + '>';
+      });
+    }
+    zip.file(sheetPath, sheetXml);
+
+    const relsPath = 'xl/worksheets/_rels/sheet' + sheetNumber + '.xml.rels';
+    let rels = zip.file(relsPath)
+      ? await zip.file(relsPath).async('string')
+      : '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+    if (!rels.includes('Id="rIdMonthlyCharts"')) {
+      rels = rels.replace('</Relationships>',
+        '<Relationship Id="rIdMonthlyCharts" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing2.xml"/></Relationships>'
+      );
+    }
+    zip.file(relsPath, rels);
+
+    const drawingItems = [];
+    const drawingRelationships = [];
+    images.forEach((item, index) => {
+      const imageRelId = 'rIdChart' + (index + 1);
+      const imageName = 'monthly_chart_' + (index + 1) + '.png';
+      const widthPx = item.widthPx || 900;
+      const heightPx = item.heightPx || Math.round(widthPx * 215 / 640);
+      const cx = widthPx * 9525;
+      const cy = heightPx * 9525;
+      const col = item.col == null ? index * 15 : item.col;
+      const row = item.row == null ? 3 : item.row;
+      drawingItems.push(
+        '<xdr:oneCellAnchor>' +
+        '<xdr:from><xdr:col>' + col + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + row + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
+        '<xdr:ext cx="' + cx + '" cy="' + cy + '"/>' +
+        '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + (index + 1) + '" name="' + imageName + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
+        '<xdr:blipFill><a:blip r:embed="' + imageRelId + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
+        '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>' +
+        '</xdr:pic><xdr:clientData/></xdr:oneCellAnchor>'
+      );
+      drawingRelationships.push(
+        '<Relationship Id="' + imageRelId + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + imageName + '"/>'
+      );
+      zip.file('xl/media/' + imageName, item.base64, { base64: true });
+    });
+
+    const drawingXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      drawingItems.join('') + '</xdr:wsDr>';
+    zip.file('xl/drawings/drawing2.xml', drawingXml);
+
+    const drawingRels =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      drawingRelationships.join('') + '</Relationships>';
+    zip.file('xl/drawings/_rels/drawing2.xml.rels', drawingRels);
+
+    const contentTypesPath = '[Content_Types].xml';
+    let contentTypes = await zip.file(contentTypesPath).async('string');
+    if (!contentTypes.includes('Extension="png"')) {
+      contentTypes = contentTypes.replace('</Types>', '<Default Extension="png" ContentType="image/png"/></Types>');
+    }
+    if (!contentTypes.includes('PartName="/xl/drawings/drawing2.xml"')) {
+      contentTypes = contentTypes.replace('</Types>',
+        '<Override PartName="/xl/drawings/drawing2.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>'
+      );
+    }
+    zip.file(contentTypesPath, contentTypes);
+
+    return zip.generateAsync({
+      type: 'blob',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 }
+    });
+  }
+
   async function exportExcel() {
     if (!records.length) return;
     if (!window.MWRI_TEMPLATE_B64) {
@@ -728,6 +894,27 @@
     ]));
     appendSheet(wb, 'التفاصيل الشهرية', monthlyRows, [18, 20, 20, 18, 24, 14]);
 
+    const chartSheetRows = Array.from({ length: 22 }, () => []);
+    chartSheetRows[0] = ['الرسوم البيانية للمقارنة الشهرية — التقرير حتى ' + reportDateText()];
+    chartSheetRows[2] = ['إجمالي المحاضر حسب الشهر'];
+    chartSheetRows[2][15] = 'مقارنة محاضر المخلفات والصرف الصحي';
+    chartSheetRows[21] = ['الشهر', 'محاضر المخلفات', 'محاضر الصرف الصحي', 'إجمالي المحاضر'];
+    metrics.monthly.forEach(item => chartSheetRows.push([
+      MONTH_NAMES[item.month] || item.month, item.garbage, item.sewage, item.total
+    ]));
+    appendSheet(wb, 'الرسوم الشهرية', chartSheetRows, Array.from({ length: 30 }, () => 14));
+    const chartSheet = wb.Sheets['الرسوم الشهرية'];
+    chartSheet['!rows'] = chartSheet['!rows'] || [];
+    chartSheet['!rows'][0] = { hpt: 30 };
+    chartSheet['!rows'][2] = { hpt: 25 };
+    chartSheet['!rows'][21] = { hpt: 22 };
+    chartSheet['!merges'] = chartSheet['!merges'] || [];
+    chartSheet['!merges'].push({ s: { r: 0, c: 0 }, e: { r: 0, c: 29 } });
+    chartSheet['!merges'].push({ s: { r: 2, c: 0 }, e: { r: 2, c: 14 } });
+    chartSheet['!merges'].push({ s: { r: 2, c: 15 }, e: { r: 2, c: 29 } });
+    const monthlyChartSheetIndex = wb.SheetNames.indexOf('الرسوم الشهرية');
+
+
     const qaRows = [['اسم الملف', 'الإدارة', 'صف العناوين', 'الأشهر المتاحة', 'مصدر التراكمي', 'مصدر المتحصلات', 'فرق قمامة (الأشهر - التراكمي)', 'فرق صرف صحي (الأشهر - التراكمي)', 'ملاحظات']];
     records.forEach(record => {
       qaRows.push([
@@ -750,7 +937,15 @@
         cellStyles: true,
         compression: true
       });
-      const finalBlob = await embedMinistryLogoInXlsx(xlsxArray, totalSheetIndex);
+      const logoBlob = await embedMinistryLogoInXlsx(xlsxArray, totalSheetIndex);
+      setStatus('جارٍ تجهيز الرسوم الشهرية داخل ملف Excel...');
+      const totalChartBase64 = await svgContainerToPngBase64($('monthlyTotalChart'), 1500, false);
+      const comparisonChartBase64 = await svgContainerToPngBase64($('monthlyComparisonChart'), 1500, true);
+      const chartImages = [
+        totalChartBase64 ? { base64: totalChartBase64, col: 0, row: 3, widthPx: 900, heightPx: 303 } : null,
+        comparisonChartBase64 ? { base64: comparisonChartBase64, col: 15, row: 3, widthPx: 900, heightPx: 365 } : null
+      ].filter(Boolean);
+      const finalBlob = await embedMonthlyChartImagesInXlsx(logoBlob, monthlyChartSheetIndex, chartImages);
       const url = URL.createObjectURL(finalBlob);
       const link = document.createElement('a');
       link.href = url;
@@ -758,7 +953,7 @@
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch (error) {
-      showError('تعذر إنشاء ملف Excel مع شعار الوزارة: ' + (error.message || error));
+      showError('تعذر إنشاء ملف Excel مع الشعار والرسوم الشهرية: ' + (error.message || error));
     }
   }
 
