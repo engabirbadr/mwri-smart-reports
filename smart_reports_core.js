@@ -106,6 +106,12 @@
 
   function extractMonth(text) {
     const n = normalizeDigits(text);
+    // Parent headers such as 6/2026 are normalized to "6 2026" before parsing.
+    const yearMonth = n.match(/(?:^|\D)(1[0-2]|0?[1-9])\s*[/\- ]\s*(20[0-9]{2})(?:\D|$)/);
+    if (yearMonth) {
+      const month = Number(yearMonth[1]);
+      return yearMonth[2] + '-' + String(month).padStart(2, '0');
+    }
     const m = n.match(/شهر\s*([0-9]{1,2})/);
     if (m) {
       const month = Number(m[1]);
@@ -122,6 +128,14 @@
     return match ? match[1] : null;
   }
 
+  function compareMonthKeys(a, b) {
+    const parse = value => {
+      const s = String(value);
+      const m = s.match(/^(20[0-9]{2})-(0[1-9]|1[0-2])$/);
+      return m ? Number(m[1]) * 100 + Number(m[2]) : Number(s);
+    };
+    return parse(a) - parse(b);
+  }
   function locateColumns(rows, headerIndex, totalRows = []) {
     const parent = rows[headerIndex - 1] || [];
     const child = rows[headerIndex] || [];
@@ -327,11 +341,11 @@
     const collectionRead = readPair(columns.collection);
 
     const monthly = {};
-    Object.keys(columns.months).map(Number).sort((a, b) => a - b).forEach(month => {
+    Object.keys(columns.months).sort(compareMonthKeys).forEach(month => {
       monthly[month] = readPair(columns.months[month]);
     });
 
-    const monthsPresent = Object.keys(monthly).map(Number).sort((a, b) => a - b);
+    const monthsPresent = Object.keys(monthly).sort(compareMonthKeys);
     const monthlyGarbage = monthsPresent.reduce((sum, month) => sum + (monthly[month].garbage.value || 0), 0);
     const monthlySewage = monthsPresent.reduce((sum, month) => sum + (monthly[month].sewage.value || 0), 0);
 
@@ -382,7 +396,7 @@
     };
   }
 
-  const api = { ADMIN_DEFS, MONTH_NAMES, normalizeText, parseNumeric, findHeader, locateColumns, matchAdministration, parseWorkbook };
+  const api = { ADMIN_DEFS, MONTH_NAMES, normalizeText, parseNumeric, findHeader, locateColumns, matchAdministration, parseWorkbook, compareMonthKeys };
   root.SmartReportsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
