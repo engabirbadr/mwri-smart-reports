@@ -34,7 +34,10 @@
     .chart-wrap{margin-top:9px;min-height:210px}.chart-wrap svg{width:100%;height:auto;display:block}.chart-note{font-size:11px;color:var(--muted);margin-top:4px}
     .table-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.search{border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-width:230px;background:#fff;font-size:12px;outline-color:#96b7a5}.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}thead th{background:#eff4f1;color:#345647;font-weight:750;padding:11px 12px;text-align:right;position:sticky;top:0}tbody td{padding:10px 12px;border-top:1px solid #edf0ee}tbody tr:hover{background:#fafcfb}.num{text-align:center;font-variant-numeric:tabular-nums}.total-chip{font-weight:750;color:var(--green)}.status-pill{border-radius:30px;padding:4px 8px;font-size:10px;font-weight:750;display:inline-block}.pill-ok{background:#eaf4ed;color:#286345}.pill-review{background:#fbf2e2;color:#8b641d}.pill-missing{background:#f8ecea;color:#a3443a}
     .quality-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}.quality-stat{background:#f8faf9;border:1px solid var(--line);border-radius:12px;padding:12px}.quality-stat strong{display:block;font-size:22px;color:#2e5947}.quality-stat span{font-size:11px;color:var(--muted)}.quality-list{margin:0;padding:0 18px 0 0;font-size:12px;color:#59665f}.quality-list li{margin:6px 0}.audit-table select{border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff;max-width:230px;font-size:11px}
-    .infographic-box{background:#fbfcfb;border:1px solid var(--line);border-radius:14px;padding:12px;overflow:hidden}.infographic-box svg{width:100%;height:auto;display:block}
+    .infographic-box{background:#fbfcfb;border:1px solid var(--line);border-radius:14px;padding:12px;overflow:hidden}
+    .infographic-render{position:relative;width:100%;line-height:0}
+    .infographic-render svg{width:100%;height:auto;display:block}
+    .infographic-render .ministry-logo-overlay{position:absolute;left:.875%;top:.43%;width:5.94%;height:auto;display:block;object-fit:contain;z-index:5;pointer-events:none}
     .footer{display:flex;justify-content:space-between;gap:14px;align-items:center;color:#79847e;font-size:11px;padding:10px 3px 0}
     .hidden{display:none!important}
     @media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.upload-grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.period-box{width:100%}}
@@ -134,9 +137,9 @@
   <script>
     if (!window.JSZip) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>');
   </script>
-  <script src="./ministry_logo.js?v=20261204-05"></script>
+  <script src="./ministry_logo.js?v=20261204-06"></script>
   <script src="./report_template.js"></script>
   <script src="./smart_reports_core.js"></script>
-  <script src="./app.js?v=20261204-05"></script>
+  <script src="./app.js?v=20261204-06"></script>
 </body>
 </html>
