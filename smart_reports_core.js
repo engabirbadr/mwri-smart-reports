@@ -188,7 +188,9 @@
   }
 
   function isTotalRow(row) {
-    return (row || []).some(value => /(اجمال|المجموع|total)/.test(normalizeText(value)));
+    // Aggregate labels belong to the left-hand descriptor columns; ignore text
+    // in case-description fields so an ordinary detail row is never misread as a total.
+    return (row || []).slice(0, 8).some(value => /(اجمال|المجموع|total)/.test(normalizeText(value)));
   }
 
   function findTotalRows(rows, dataStart, lastNonEmpty) {
@@ -301,6 +303,8 @@
     if (!admin) warnings.push('تعذر تحديد اسم الإدارة من اسم الملف وبيانات الورقة');
     if (totalInfo.source === 'missing-total-row') {
       warnings.push('لم يتم العثور على صف إجمالي واضح أسفل البيانات؛ تم احتساب القيم الإجمالية غير المتاحة بصفر، ولم يتم جمع صفوف التفاصيل');
+    } else if (totalInfo.source === 'single-data-row') {
+      warnings.push('الملف يحتوي على صف بيانات واحد فقط ولا يوجد صف إجمالي منفصل؛ تم استخدام صف البيانات الوحيد كمصدر للقيم');
     }
     if (columns.cumulative.garbage == null) warnings.push('عمود إجمالي محاضر المخلفات التراكمي غير موجود؛ احتُسب صفرًا');
     if (columns.cumulative.sewage == null) warnings.push('عمود إجمالي محاضر الصرف الصحي التراكمي غير موجود؛ احتُسب صفرًا');
