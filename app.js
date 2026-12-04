@@ -430,7 +430,7 @@
       { label: 'عدد الإدارات', value: metrics.adminCount + ' / 32', note: 'إدارة تم تحليل ملفاتها', fill: c.paleNavy, accent: c.navy },
       { label: 'إجمالي محاضر إلقاء المخلفات', value: formatNumber(metrics.garbage.value), note: 'من صفوف الإجمالي في ملفات الإدارات', fill: c.paleBlue, accent: c.blue },
       { label: 'إجمالي محاضر الصرف الصحي', value: formatNumber(metrics.sewage.value), note: 'من صفوف الإجمالي في ملفات الإدارات', fill: c.paleTeal, accent: c.teal },
-      { label: 'إجمالي المتحصلات', value: formatCurrency(metrics.collections.value), note: 'جنيه مصري — الخانات الفارغة = صفر', fill: c.paleOrange, accent: c.wine }
+      { label: 'إجمالي المتحصلات', value: formatCurrency(metrics.collections.value), note: 'جنيه مصري — الخانات الفارغة = صفر', fill: c.paleWine, accent: c.wine }
     ];
     const cardX = 50, cardY = 205, cardW = 755, cardH = 155, cardGap = 20;
     cards.forEach((card, i) => {
@@ -451,7 +451,7 @@
     const legendY = chart.y + 145;
     pieces.push('<rect x="' + (chart.x + chart.w - 240) + '" y="' + (legendY - 17) + '" width="22" height="22" rx="5" fill="' + c.blue + '"/>');
     pieces.push(svgText(chart.x + chart.w - 258, legendY + 4, 'المخلفات', 30, c.muted, 'end', 650));
-    pieces.push('<rect x="' + (chart.x + chart.w - 435) + '" y="' + (legendY - 17) + '" width="22" height="22" rx="5" fill="' + c.orange + '"/>');
+    pieces.push('<rect x="' + (chart.x + chart.w - 435) + '" y="' + (legendY - 17) + '" width="22" height="22" rx="5" fill="' + c.wine + '"/>');
     pieces.push(svgText(chart.x + chart.w - 453, legendY + 4, 'الصرف الصحي', 30, c.muted, 'end', 650));
 
     const labelX = chart.x + 465;
@@ -481,7 +481,7 @@
         cursor += garbageWidth;
       }
       if (sewageWidth > 0) {
-        pieces.push('<rect x="' + cursor + '" y="' + (y + 7) + '" width="' + Math.max(2, sewageWidth) + '" height="' + barH + '" rx="5" fill="' + c.orange + '"/>');
+        pieces.push('<rect x="' + cursor + '" y="' + (y + 7) + '" width="' + Math.max(2, sewageWidth) + '" height="' + barH + '" rx="5" fill="' + c.wine + '"/>');
         cursor += sewageWidth;
       }
       pieces.push(svgText(Math.min(barX + barW + 95, cursor + 18), y + 32, formatNumber(item.total), 33, c.ink, 'start', i < 5 ? 800 : 650));
@@ -581,8 +581,8 @@
       );
     }
     if (!sheetXml.includes('<drawing')) {
-      sheetXml = sheetXml.replace(/<\/([A-Za-z0-9]+:)?worksheet>/,
-        '<drawing r:id="rIdMWRILogo"/></$1worksheet>'.replace('$1','')
+      sheetXml = sheetXml.replace(/<\/((?:[A-Za-z0-9]+:)?worksheet)>/,
+        (_match, closingTag) => '<drawing r:id="rIdMWRILogo"/></' + closingTag + '>'
       );
     }
     zip.file(sheetPath, sheetXml);
