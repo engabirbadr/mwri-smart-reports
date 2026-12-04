@@ -382,13 +382,13 @@
 
   function renderInfographic(metrics) {
     // Landscape A3 executive infographic: high contrast and readable labels at print size.
-    const w = 3200, h = 2263;
+    const w = 3200, h = 2310;
     const c = {
       navy: '#123B5D', navyDeep: '#0C2D49',
-      blue: '#075B9A', wine: '#7A173E', teal: '#007C72',
+      blue: '#167A73', wine: '#7A173E', teal: '#0B8A78',
       ink: '#172E40', muted: '#506477', line: '#D4DEE7',
       paper: '#F3F6F9', white: '#FFFFFF',
-      paleBlue: '#E1EFFB', paleWine: '#F5E7ED',
+      paleBlue: '#E5F2EF', paleWine: '#F5E7ED',
       paleTeal: '#E1F2EF', paleNavy: '#E4EBF3'
     };
     const unique = metrics.unique || [];
@@ -414,42 +414,41 @@
     const pieces = [
       '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="إنفوجرافيك تنفيذي لمحاضر المخلفات والصرف الصحي">',
       '<defs>',
-      '<linearGradient id="mwriHeader" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0C3151"/><stop offset="1" stop-color="#087F78"/></linearGradient>',
+      '<linearGradient id="mwriHeader" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0C514E"/><stop offset="1" stop-color="#087F78"/></linearGradient>',
       '<filter id="mwriShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#173D59" flood-opacity=".09"/></filter>',
       '</defs>',
       '<rect width="' + w + '" height="' + h + '" fill="' + c.paper + '"/>',
-      '<rect x="0" y="0" width="' + w + '" height="175" fill="url(#mwriHeader)"/>',
-      '<image href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" x="34" y="7" width="164" height="160" preserveAspectRatio="xMidYMid meet"/>',
-      svgText(3135, 52, 'وزارة الموارد المائية والري', 34, '#DCECF1', 'end', 650),
-      svgText(3135, 108, 'تقرير محاضر إلقاء القمامة والمخلفات والصرف الصحي', 66, '#FFFFFF', 'end', 800),
-      svgText(3135, 148, 'داخل المجاري المائية أو على الجسور — منذ صدور المنشور الوزاري حتى ' + getPeriodText(), 30, '#E2F2F1', 'end', 500),
-      svgText(220, 72, 'لوحة المؤشرات التنفيذية', 32, '#E5F4F4', 'start', 700),
-      svgText(220, 118, metrics.adminCount + ' / 32', 50, '#FFFFFF', 'start', 800),
-      svgText(220, 150, 'إدارة تم تحليل ملفاتها', 24, '#E5F4F4', 'start', 600)
+      '<rect x="0" y="0" width="' + w + '" height="230" fill="url(#mwriHeader)"/>',
+      '<image href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" x="20" y="5" width="220" height="220" preserveAspectRatio="xMidYMid meet"/>',
+      svgText(3135, 55, 'وزارة الموارد المائية والري', 34, '#DCECF1', 'end', 650),
+      svgText(3135, 125, 'تقرير محاضر إلقاء القمامة والمخلفات والصرف الصحي', 66, '#FFFFFF', 'end', 800),
+      svgText(3135, 175, 'داخل المجاري المائية أو على الجسور — منذ صدور المنشور الوزاري حتى ' + getPeriodText(), 30, '#E2F2F1', 'end', 500),
+      svgText(275, 70, 'إجمالي عدد الإدارات', 30, '#E5F4F4', 'start', 700),
+      svgText(275, 132, '32 إدارة عامة', 48, '#FFFFFF', 'start', 800)
     ];
 
     // Four large executive KPI cards.
     const cards = [
-      { label: 'عدد الإدارات', value: metrics.adminCount + ' / 32', note: 'إدارة تم تحليل ملفاتها', fill: c.paleNavy, accent: c.navy },
-      { label: 'إجمالي محاضر إلقاء المخلفات', value: formatNumber(metrics.garbage.value), note: 'من صفوف الإجمالي في ملفات الإدارات', fill: c.paleBlue, accent: c.blue },
-      { label: 'إجمالي محاضر الصرف الصحي', value: formatNumber(metrics.sewage.value), note: 'من صفوف الإجمالي في ملفات الإدارات', fill: c.paleTeal, accent: c.teal },
-      { label: 'إجمالي المتحصلات', value: formatCurrency(metrics.collections.value), note: 'جنيه مصري — الخانات الفارغة = صفر', fill: c.paleWine, accent: c.wine }
+      { label: 'إجمالي عدد الإدارات', value: '32 إدارة عامة', note: '', fill: c.paleNavy, accent: c.navy },
+      { label: 'إجمالي محاضر إلقاء المخلفات', value: formatNumber(metrics.garbage.value), note: '', fill: c.paleBlue, accent: c.blue },
+      { label: 'إجمالي محاضر الصرف الصحي', value: formatNumber(metrics.sewage.value), note: '', fill: c.paleTeal, accent: c.teal },
+      { label: 'إجمالي المتحصلات', value: formatCurrency(metrics.collections.value), note: 'جنيه مصري', fill: c.paleWine, accent: c.wine }
     ];
-    const cardX = 50, cardY = 205, cardW = 755, cardH = 155, cardGap = 20;
+    const cardX = 50, cardY = 250, cardW = 755, cardH = 155, cardGap = 20;
     cards.forEach((card, i) => {
       const x = cardX + i * (cardW + cardGap);
       pieces.push('<rect x="' + x + '" y="' + cardY + '" width="' + cardW + '" height="' + cardH + '" rx="20" fill="' + card.fill + '" stroke="' + c.line + '" stroke-width="2" filter="url(#mwriShadow)"/>');
       pieces.push('<rect x="' + (x + cardW - 10) + '" y="' + (cardY + 19) + '" width="8" height="' + (cardH - 38) + '" rx="4" fill="' + card.accent + '"/>');
       pieces.push(svgText(x + cardW - 34, cardY + 44, card.label, 38, c.muted, 'end', 700));
       pieces.push(svgText(x + cardW - 34, cardY + 108, card.value, card.value.length > 14 ? 52 : 66, card.accent, 'end', 800));
-      pieces.push(svgText(x + cardW - 34, cardY + 142, card.note, 24, c.muted, 'end', 500));
+      if (card.note) pieces.push(svgText(x + cardW - 34, cardY + 142, card.note, 24, c.muted, 'end', 500));
     });
 
     // Main chart: 32 administrations, sorted strictly high-to-low by total cumulative cases.
-    const chart = { x: 50, y: 400, w: 2070, h: 1800 };
+    const chart = { x: 50, y: 445, w: 2070, h: 1800 };
     pieces.push('<rect x="' + chart.x + '" y="' + chart.y + '" width="' + chart.w + '" height="' + chart.h + '" rx="22" fill="' + c.white + '" stroke="' + c.line + '" stroke-width="2" filter="url(#mwriShadow)"/>');
     pieces.push(svgText(chart.x + chart.w - 35, chart.y + 66, 'ترتيب الإدارات تنازليًا حسب إجمالي المحاضر', 56, c.ink, 'end', 800));
-    pieces.push(svgText(chart.x + chart.w - 35, chart.y + 109, 'إجمالي كل إدارة = محاضر المخلفات + محاضر الصرف الصحي', 32, c.muted, 'end', 500));
+    pieces.push(svgText(chart.x + chart.w - 35, chart.y + 109, 'ترتيب تنازلي وفق إجمالي محاضر المخلفات والصرف الصحي', 28, c.muted, 'end', 500));
 
     const legendY = chart.y + 145;
     pieces.push('<rect x="' + (chart.x + chart.w - 240) + '" y="' + (legendY - 17) + '" width="22" height="22" rx="5" fill="' + c.blue + '"/>');
@@ -474,7 +473,7 @@
     ranked.forEach((item, i) => {
       const y = rowTop + i * rowH;
       if (i % 2 === 0) pieces.push('<rect x="' + (chart.x + 18) + '" y="' + (y - 4) + '" width="' + (chart.w - 36) + '" height="' + rowH + '" rx="6" fill="#F5F8FA"/>');
-      pieces.push(svgText(labelX, y + 32, (i + 1) + '. ' + shortAdminName(item.record.adminName), 44, i < 5 ? '#133F63' : '#334C60', 'end', i < 5 ? 800 : 600));
+      pieces.push(svgText(labelX, y + 32, (i + 1) + '. ' + shortAdminName(item.record.adminName), 34, i < 5 ? '#133F63' : '#334C60', 'end', i < 5 ? 800 : 600));
 
       const garbageWidth = item.garbage / maxTotal * barW;
       const sewageWidth = item.sewage / maxTotal * barW;
@@ -493,10 +492,10 @@
     if (!ranked.length) pieces.push(svgText(chart.x + chart.w / 2, chart.y + chart.h / 2, 'لا توجد إدارات لعرضها', 28, c.muted, 'middle', 600));
 
     // Right-hand executive summary.
-    const side = { x: 2150, y: 400, w: 1000, h: 1800 };
+    const side = { x: 2150, y: 445, w: 1000, h: 1800 };
     pieces.push('<rect x="' + side.x + '" y="' + side.y + '" width="' + side.w + '" height="' + side.h + '" rx="22" fill="' + c.white + '" stroke="' + c.line + '" stroke-width="2" filter="url(#mwriShadow)"/>');
     pieces.push(svgText(side.x + side.w - 35, side.y + 68, 'موقف الإدارات', 56, c.ink, 'end', 800));
-    pieces.push(svgText(side.x + side.w - 35, side.y + 112, 'وفق القيم التراكمية المسجلة في صفوف الإجمالي', 32, c.muted, 'end', 500));
+    pieces.push(svgText(side.x + side.w - 35, side.y + 112, 'توزيع الإدارات حسب المحاضر المسجلة', 30, c.muted, 'end', 500));
 
     const cx = side.x + 220, cy = side.y + 300, radius = 132, stroke = 40;
     const circumference = 2 * Math.PI * radius;
@@ -540,11 +539,10 @@
     pieces.push(svgText(infoX - 5, leaderY + 165, leader ? shortAdminName(leader.record.adminName) : '—', 58, c.navy, 'end', 800));
     pieces.push(svgText(infoX - 5, leaderY + 260, leader ? formatNumber(leader.total) : '—', 88, c.teal, 'end', 800));
     pieces.push(svgText(infoX - 5, leaderY + 320, leader ? leaderShare.toFixed(1) + '٪ من إجمالي المحاضر' : '', 34, c.muted, 'end', 500));
-    pieces.push(svgText(infoX - 5, leaderY + 415, 'القيم الفارغة في صفوف الإجمالي تُحسب صفرًا', 32, c.ink, 'end', 600));
+    // Keep internal calculation rules out of the executive infographic.
 
-    pieces.push('<line x1="55" y1="2225" x2="3145" y2="2225" stroke="' + c.line + '" stroke-width="2"/>');
-    pieces.push(svgText(3135, 2250, 'المصدر: صفوف الإجمالي في ملفات الإدارات. الخانات الفارغة تُحتسب صفرًا. الملفات التي لا تحتوي على صف إجمالي واضح تظهر في مراجعة جودة البيانات.', 25, c.muted, 'end', 500));
-    pieces.push(svgText(70, 2250, 'تقرير تنفيذي مولّد آليًا', 22, '#718494', 'start', 500));
+    pieces.push('<line x1="55" y1="2270" x2="3145" y2="2270" stroke="' + c.line + '" stroke-width="2"/>');
+    pieces.push(svgText(3135, 2290, 'وزارة الموارد المائية والري — تقرير تنفيذي حتى ' + getPeriodText(), 24, c.muted, 'end', 500));
     pieces.push('</svg>');
     $('infographicPreview').innerHTML = pieces.join('');
   }
@@ -605,13 +603,13 @@
     }
     zip.file(sheetRelsPath, sheetRels);
 
-    const cx = 952500; // 100 px
-    const cy = 952500;
+    const cx = 1238250; // 130 px
+    const cy = 1238250;
     const drawingXml = [
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
       '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
       '<xdr:oneCellAnchor>',
-      '<xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>',
+      '<xdr:from><xdr:col>5</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>',
       '<xdr:ext cx="' + cx + '" cy="' + cy + '"/>',
       '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="شعار وزارة الموارد المائية والري"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>',
       '<xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>',
@@ -663,7 +661,7 @@
     const totalSheet = wb.Sheets[totalSheetName];
     const totalSheetIndex = Math.max(0, wb.SheetNames.indexOf(totalSheetName));
     totalSheet['!rows'] = totalSheet['!rows'] || [];
-    totalSheet['!rows'][0] = Object.assign({}, totalSheet['!rows'][0] || {}, { hpt: 39, hpx: 52 });
+    totalSheet['!rows'][0] = Object.assign({}, totalSheet['!rows'][0] || {}, { hpt: 54, hpx: 72 });
     totalSheet['!rows'][1] = Object.assign({}, totalSheet['!rows'][1] || {}, { hpt: 33, hpx: 44 });
     const map = new Map(metrics.unique.map(record => [record.adminId, record]));
 
@@ -700,8 +698,7 @@
       ['إجمالي محاضر إلقاء المخلفات', totalGarbage, `${metrics.garbage.covered} إدارة`],
       ['إجمالي محاضر الصرف الصحي', totalSewage, `${metrics.sewage.covered} إدارة`],
       ['إجمالي محاضر التلوث', totalGarbage != null && totalSewage != null ? totalGarbage + totalSewage : null, 'قمامة + صرف صحي'],
-      ['إجمالي المتحصلات (الخانات الفارغة محسوبة صفرًا)', metrics.collections.value, `${metrics.adminCount} إدارة مقروءة`],
-      ['قاعدة المتحصلات', 'الخانة الفارغة = صفر', 'جنيه مصري'],
+      ['إجمالي المتحصلات', metrics.collections.value, `${metrics.adminCount} إدارة`],
       ['تاريخ التقرير', reportDateText(), '']
     ];
     appendSheet(wb, 'ملخص تنفيذي', summaryRows, [34, 20, 28]);
