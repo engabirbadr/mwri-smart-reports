@@ -499,8 +499,8 @@
     // Right-hand executive summary.
     const side = { x: 2150, y: 445, w: 1000, h: 1800 };
     pieces.push('<rect x="' + side.x + '" y="' + side.y + '" width="' + side.w + '" height="' + side.h + '" rx="22" fill="' + c.white + '" stroke="' + c.line + '" stroke-width="2" filter="url(#mwriShadow)"/>');
-    pieces.push(svgText(side.x + side.w - 35, side.y + 68, 'موقف الإدارات', 56, c.ink, 'end', 800));
-    pieces.push(svgText(side.x + side.w - 35, side.y + 112, 'توزيع الإدارات حسب المحاضر المسجلة', 30, c.muted, 'end', 500));
+    pieces.push(svgText(side.x + side.w - 35, side.y + 68, 'موقف الإدارات', 60, c.ink, 'end', 800));
+    pieces.push(svgText(side.x + side.w - 35, side.y + 112, 'توزيع الإدارات حسب المحاضر المسجلة', 34, c.muted, 'end', 500));
 
     const cx = side.x + 220, cy = side.y + 300, radius = 132, stroke = 40;
     const circumference = 2 * Math.PI * radius;
@@ -510,8 +510,8 @@
     if (activeLength > 0) {
       pieces.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + radius + '" fill="none" stroke="' + c.teal + '" stroke-width="' + stroke + '" stroke-dasharray="' + activeLength + ' ' + (circumference - activeLength) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>');
     }
-    pieces.push(svgText(cx, cy - 4, String(active), 64, c.navy, 'middle', 800));
-    pieces.push(svgText(cx, cy + 34, 'من ' + ranked.length, 30, c.muted, 'middle', 650));
+    pieces.push(svgText(cx, cy - 4, String(active), 68, c.navy, 'middle', 800));
+    pieces.push(svgText(cx, cy + 34, 'من ' + ranked.length, 34, c.muted, 'middle', 650));
 
     const infoX = side.x + side.w - 40;
     const infoItems = [
@@ -521,29 +521,29 @@
     ];
     infoItems.forEach(item => {
       pieces.push('<rect x="' + (side.x + 505) + '" y="' + (item.y - 18) + '" width="20" height="20" rx="4" fill="' + item.color + '"/>');
-      pieces.push(svgText(infoX, item.y, item.text, 34, c.ink, 'end', 650));
+      pieces.push(svgText(infoX, item.y, item.text, 38, c.ink, 'end', 650));
     });
 
     pieces.push('<line x1="' + (side.x + 30) + '" y1="' + (side.y + 495) + '" x2="' + (side.x + side.w - 30) + '" y2="' + (side.y + 495) + '" stroke="' + c.line + '" stroke-width="2"/>');
-    pieces.push(svgText(infoX, side.y + 575, 'أعلى خمس إدارات', 50, c.ink, 'end', 800));
-    pieces.push(svgText(infoX, side.y + 620, 'مرتبة من الأكبر إلى الأصغر', 32, c.muted, 'end', 500));
+    pieces.push(svgText(infoX, side.y + 575, 'أعلى خمس إدارات', 54, c.ink, 'end', 800));
+    pieces.push(svgText(infoX, side.y + 620, 'مرتبة من الأكبر إلى الأصغر', 36, c.muted, 'end', 500));
 
     topFive.forEach((item, i) => {
       const y = side.y + 715 + i * 84;
       const fill = i === 0 ? '#E6F0F8' : (i % 2 === 0 ? '#F5F8FA' : '#FFFFFF');
       pieces.push('<rect x="' + (side.x + 28) + '" y="' + (y - 35) + '" width="' + (side.w - 56) + '" height="64" rx="12" fill="' + fill + '" stroke="#E3EAF0"/>');
       pieces.push('<circle cx="' + (side.x + side.w - 62) + '" cy="' + (y - 3) + '" r="22" fill="' + (i === 0 ? c.navy : '#DCE6EF') + '"/>');
-      pieces.push(svgText(side.x + side.w - 62, y + 7, String(i + 1), 30, i === 0 ? '#FFFFFF' : c.navy, 'middle', 800));
-      pieces.push(svgText(side.x + side.w - 104, y + 7, shortAdminName(item.record.adminName), 40, c.ink, 'end', i === 0 ? 800 : 650));
-      pieces.push(svgText(side.x + 55, y + 7, formatNumber(item.total), 40, i === 0 ? c.blue : c.navy, 'start', 800));
+      pieces.push(svgText(side.x + side.w - 62, y + 7, String(i + 1), 34, i === 0 ? '#FFFFFF' : c.navy, 'middle', 800));
+      pieces.push(svgText(side.x + side.w - 104, y + 7, shortAdminName(item.record.adminName), 44, c.ink, 'end', i === 0 ? 800 : 650));
+      pieces.push(svgText(side.x + 55, y + 7, formatNumber(item.total), 44, i === 0 ? c.blue : c.navy, 'start', 800));
     });
 
     const leaderY = side.y + 1195;
     pieces.push('<rect x="' + (side.x + 28) + '" y="' + leaderY + '" width="' + (side.w - 56) + '" height="480" rx="18" fill="#EAF2F7" stroke="#D8E5ED" stroke-width="2"/>');
-    pieces.push(svgText(infoX - 5, leaderY + 78, 'الإدارة الأعلى في عدد المحاضر', 38, c.muted, 'end', 650));
-    pieces.push(svgText(infoX - 5, leaderY + 165, leader ? shortAdminName(leader.record.adminName) : '—', 58, c.navy, 'end', 800));
-    pieces.push(svgText(infoX - 5, leaderY + 260, leader ? formatNumber(leader.total) : '—', 88, c.teal, 'end', 800));
-    pieces.push(svgText(infoX - 5, leaderY + 320, leader ? leaderShare.toFixed(1) + '٪ من إجمالي المحاضر' : '', 34, c.muted, 'end', 500));
+    pieces.push(svgText(infoX - 5, leaderY + 78, 'الإدارة الأعلى في عدد المحاضر', 42, c.muted, 'end', 650));
+    pieces.push(svgText(infoX - 5, leaderY + 165, leader ? shortAdminName(leader.record.adminName) : '—', 62, c.navy, 'end', 800));
+    pieces.push(svgText(infoX - 5, leaderY + 260, leader ? formatNumber(leader.total) : '—', 92, c.teal, 'end', 800));
+    pieces.push(svgText(infoX - 5, leaderY + 320, leader ? leaderShare.toFixed(1) + '٪ من إجمالي المحاضر' : '', 38, c.muted, 'end', 500));
     // Keep internal calculation rules out of the executive infographic.
 
     pieces.push('<line x1="55" y1="2270" x2="3145" y2="2270" stroke="' + c.line + '" stroke-width="2"/>');
