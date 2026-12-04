@@ -324,7 +324,10 @@
     }
     const inferredTotalCount = records.filter(r => r.totalRowSource === 'unlabelled-bottom-total-row').length;
     if (inferredTotalCount) list.push(inferredTotalCount + ' ملفًا تم التعرف على صف الإجمالي فيه من موضعه أسفل البيانات رغم عدم وجود كلمة «الإجمالي».');
-    if (records.some(r => r.collections && (r.collections.garbageSource.includes('blank-collection-as-zero') || r.collections.sewageSource.includes('blank-collection-as-zero') || r.collections.garbageSource.includes('missing-collection-column-as-zero') || r.collections.sewageSource.includes('missing-collection-column-as-zero')))) list.push('تم احتساب خانات المتحصلات الخالية أو غير المسجلة بصفر وفق قاعدة العمل المعتمدة.');
+    if (records.some(r => r.collections && (r.collections.garbageSource.includes('blank-total-as-zero') || r.collections.sewageSource.includes('blank-total-as-zero') || r.collections.garbageSource.includes('missing-column-as-zero') || r.collections.sewageSource.includes('missing-column-as-zero')))) {
+      list.push('تم احتساب خانات المتحصلات الفارغة أو أعمدتها غير الموجودة بصفر وفق قاعدة العمل المعتمدة.');
+    }
+    list.push('قاعدة القراءة: تستخدم المنظومة القيم المكتوبة في صف الإجمالي أسفل الأعمدة؛ ولا تجمع صفوف المحاضر التفصيلية بدلًا من الإجمالي. أي خانة فارغة في صف الإجمالي تُحتسب صفرًا.');
     if (fileErrors.length) list.push(`تعذر تحليل ${fileErrors.length} ملفًا؛ راجعي رسالة الخطأ أعلى الصفحة.`);
     $('qualityList').innerHTML = list.length ? list.map(item => `<li>${safeText(item)}</li>`).join('') : '<li>لم تظهر ملاحظات بنيوية أساسية في الملفات التي تم تحليلها.</li>';
 
