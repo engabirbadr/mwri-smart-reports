@@ -148,16 +148,23 @@
     const collectionFullTotal = collectionTotal;
     const months = Array.from(new Set(unique.flatMap(record => Object.keys(record.monthly || {}).map(Number)))).sort((a, b) => a - b);
     const monthly = months.map(month => {
-      let g = 0, s = 0, gc = 0, sc = 0;
+      // For each detected month, every administration contributes a value:
+      // a blank cell or a missing month pair is zero under the approved rule.
+      let g = 0, s = 0;
       unique.forEach(record => {
         const item = record.monthly && record.monthly[month];
-        if (!item) return;
-        if (item.garbage != null) { g += item.garbage; gc++; }
-        if (item.sewage != null) { s += item.sewage; sc++; }
+        g += item && Number.isFinite(item.garbage) ? item.garbage : 0;
+        s += item && Number.isFinite(item.sewage) ? item.sewage : 0;
       });
-      const covered = unique.filter(record => record.monthly && record.monthly[month] &&
-        (record.monthly[month].garbage != null || record.monthly[month].sewage != null)).length;
-      return { month, garbage: gc ? g : null, sewage: sc ? s : null, total: (gc || sc) ? g + s : null, covered, garbageCovered: gc, sewageCovered: sc };
+      return {
+        month,
+        garbage: g,
+        sewage: s,
+        total: g + s,
+        covered: unique.length,
+        garbageCovered: unique.length,
+        sewageCovered: unique.length
+      };
     });
     return {
       unique,
@@ -208,7 +215,7 @@
     $('monthlyTotalChart').innerHTML = drawColumnChart(totalData, '#4c8068', 'إجمالي المحاضر');
     $('monthlyComparisonChart').innerHTML = drawGroupedChart(monthly);
     $('monthlyTotalNote').textContent = monthly.map(item => `${MONTH_NAMES[item.month] || item.month}: مخلفات ${item.garbageCovered} إدارة / صرف صحي ${item.sewageCovered} إدارة`).join(' • ');
-    $('monthlyComparisonNote').textContent = 'القيم مأخوذة من صف الإجمالي أسفل أعمدة كل ملف. الخانات الفارغة أو غير المسجلة تُحتسب صفرًا، وتظهر الأشهر وفق عناوينها الموجودة في الملفات.';
+    $('monthlyComparisonNote').textContent = 'القيم مأخوذة من صف الإجمالي أسفل الأعمدة. الخانات الفارغة، وكذلك الشهر غير الموجود في ملف إدارة، تُحتسب صفرًا.';
   }
 
   function drawColumnChart(data, color, label) {
