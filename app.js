@@ -663,7 +663,7 @@
     const totalSheet = wb.Sheets[totalSheetName];
     const totalSheetIndex = Math.max(0, wb.SheetNames.indexOf(totalSheetName));
     totalSheet['!rows'] = totalSheet['!rows'] || [];
-    totalSheet['!rows'][0] = Object.assign({}, totalSheet['!rows'][0] || {}, { hpt: 33, hpx: 44 });
+    totalSheet['!rows'][0] = Object.assign({}, totalSheet['!rows'][0] || {}, { hpt: 39, hpx: 52 });
     totalSheet['!rows'][1] = Object.assign({}, totalSheet['!rows'][1] || {}, { hpt: 33, hpx: 44 });
     const map = new Map(metrics.unique.map(record => [record.adminId, record]));
 
