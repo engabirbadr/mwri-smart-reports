@@ -850,15 +850,9 @@
     });
   }
 
-  function exportPublicReportJson() {
-    if (!records.length) {
-      showError('حللي ملفات الإدارات أولًا قبل تجهيز ملف العرض.');
-      return;
-    }
+  function buildPublicReportData() {
     const metrics = getMetrics();
-    const periodValue = $('periodDate').value || '';
-    const reportKey = periodValue ? periodValue.slice(0, 7) : 'report';
-    const reportData = {
+    return {
       published: true,
       title: 'متابعة محاضر التلوث بالمجارى المائية',
       subtitle: 'ملخص موحد لنتائج الإدارات العامة للري',
@@ -884,6 +878,16 @@
           (Number(record.collections && record.collections.sewage) || 0)
       }))
     };
+  }
+
+  function exportPublicReportJson() {
+    if (!records.length) {
+      showError('حللي ملفات الإدارات أولًا قبل تجهيز ملف العرض.');
+      return;
+    }
+    const periodValue = $('periodDate').value || '';
+    const reportKey = periodValue ? periodValue.slice(0, 7) : 'report';
+    const reportData = buildPublicReportData();
     const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -891,9 +895,76 @@
     link.download = reportKey + '.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    setStatus('تم تجهيز ملف بيانات العرض ' + reportKey + '.json. ارفعيه إلى مجلد reports في مستودع العرض الجديد.');
+    setStatus('تم تجهيز ملف بيانات العرض ' + reportKey + '.json.');
   }
 
+  async function publishPublicReport() {
+    if (!records.length) {
+      showError('حللي ملفات الإدارات أولًا قبل نشر التقرير.');
+      return;
+    }
+    const periodValue = $('periodDate').value || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(periodValue)) {
+      showError('حددي تاريخ التقرير أولًا حتى يتم نشره في ملف الشهر الصحيح.');
+      return;
+    }
+    const token = $('githubPublishToken').value.trim();
+    if (!token) {
+      showError('أدخلي مفتاح النشر المحدود الصلاحية في الحقل المخصص.');
+      $('githubPublishToken').focus();
+      return;
+    }
+
+    const reportKey = periodValue.slice(0, 7);
+    const path = 'reports/' + reportKey + '.json';
+    const apiUrl = 'https://api.github.com/repos/engabirbadr/mwri-shared-reports/contents/' + path;
+    const button = $('publishPublicReportBtn');
+    button.disabled = true;
+    setStatus('جارٍ التحقق من صلاحية النشر وتجهيز التقرير...');
+    try {
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': 'Bearer ' + token,
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      let existingSha = null;
+      const current = await fetch(apiUrl + '?ref=main', { method: 'GET', headers });
+      if (current.ok) {
+        const currentData = await current.json();
+        existingSha = currentData.sha || null;
+      } else if (current.status !== 404) {
+        const detail = await current.json().catch(() => ({}));
+        throw new Error(detail.message || ('تعذر التحقق من الملف الحالي (' + current.status + ').'));
+      }
+
+      const jsonText = JSON.stringify(buildPublicReportData(), null, 2);
+      const bytes = new TextEncoder().encode(jsonText);
+      let binary = '';
+      bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+      const payload = {
+        message: 'Publish monthly public report ' + reportKey,
+        content: btoa(binary),
+        branch: 'main'
+      };
+      if (existingSha) payload.sha = existingSha;
+
+      const response = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.message || ('فشل النشر (' + response.status + ').'));
+      }
+      setStatus('تم نشر تقرير ' + reportKey + ' في مستودع العرض. قد يستغرق تحديث صفحة GitHub Pages دقيقة أو دقيقتين.');
+      alert('تم إرسال التقرير إلى موقع العرض بنجاح. رابط التقرير:\\nhttps://engabirbadr.github.io/mwri-shared-reports/?report=' + reportKey);
+    } catch (error) {
+      showError('تعذر نشر التقرير: ' + (error.message || error) + ' — راجعي صلاحية Contents: Read and write للمفتاح.');
+    } finally {
+      button.disabled = false;
+    }
+  }
   async function exportExcel() {
     if (!records.length) return;
     if (!window.MWRI_TEMPLATE_B64) {
@@ -1110,6 +1181,7 @@
   $('showAllRowsBtn').addEventListener('click', () => { $('adminSearch').value = ''; renderAdminTable(getMetrics()); });
   $('exportExcelBtn').addEventListener('click', exportExcel);
   $('exportPublicJsonBtn').addEventListener('click', exportPublicReportJson);
+  $('publishPublicReportBtn').addEventListener('click', publishPublicReport);
   $('exportPngBtn').addEventListener('click', exportInfographicPng);
   $('printBtn').addEventListener('click', () => window.print());
   $('periodDate').addEventListener('change', () => { if (records.length) renderDashboard(); });
