@@ -566,17 +566,16 @@
     pieces.push('</svg>');
     const preview = $('infographicPreview');
     preview.innerHTML = '<div class="infographic-render">' + pieces.join('') + '</div>';
-    const logoSource = window.MWRI_MINISTRY_LOGO_DATA_URL;
-    if (logoSource && logoSource.startsWith('data:image/png;base64,')) {
-      const logo = document.createElement('img');
-      logo.className = 'ministry-logo-overlay';
-      logo.alt = 'شعار وزارة الموارد المائية والري';
-      logo.src = logoSource;
-      logo.draggable = false;
-      preview.querySelector('.infographic-render').appendChild(logo);
-    } else {
-      console.error('MWRI logo data URI is missing or invalid.');
-    }
+    const logo = document.createElement('img');
+    logo.className = 'ministry-logo-overlay';
+    logo.alt = 'شعار وزارة الموارد المائية والري';
+    logo.src = './assets/ministry_logo.png?v=20261204-07';
+    logo.draggable = false;
+    logo.addEventListener('error', () => {
+      console.error('تعذر تحميل ملف شعار الوزارة من assets/ministry_logo.png');
+      logo.style.display = 'none';
+    });
+    preview.querySelector('.infographic-render').appendChild(logo);
   }
   function setCell(sheet, address, value) {
     if (value == null || !Number.isFinite(Number(value))) {
@@ -1024,24 +1023,21 @@
       context.fillStyle = '#f5f8f6';
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const logoSource = window.MWRI_MINISTRY_LOGO_DATA_URL;
-      if (logoSource && logoSource.startsWith('data:image/png;base64,')) {
-        const logoImage = new Image();
+      const logoImage = $('infographicPreview').querySelector('.ministry-logo-overlay');
+      if (!logoImage) throw new Error('لم يتم العثور على شعار الوزارة في الإنفوجرافيك.');
+      if (!logoImage.complete || !logoImage.naturalWidth) {
         await new Promise((resolve, reject) => {
-          logoImage.onload = resolve;
-          logoImage.onerror = () => reject(new Error('تعذر تحميل شعار الوزارة عند تصدير الإنفوجرافيك.'));
-          logoImage.src = logoSource;
+          logoImage.addEventListener('load', resolve, { once: true });
+          logoImage.addEventListener('error', () => reject(new Error('تعذر تحميل شعار الوزارة لتصدير الإنفوجرافيك.')), { once: true });
         });
-        context.drawImage(
-          logoImage,
-          28 * exportScale,
-          10 * exportScale,
-          190 * exportScale,
-          190 * exportScale
-        );
-      } else {
-        throw new Error('بيانات شعار الوزارة غير متاحة.');
       }
+      context.drawImage(
+        logoImage,
+        28 * exportScale,
+        10 * exportScale,
+        190 * exportScale,
+        190 * exportScale
+      );
       const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!png) throw new Error('تعذر إنشاء صورة PNG');
       const link = document.createElement('a');
