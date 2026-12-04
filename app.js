@@ -4,6 +4,13 @@
   const $ = (id) => document.getElementById(id);
   const ADMIN_DEFS = window.SmartReportsCore.ADMIN_DEFS;
   const MONTH_NAMES = window.SmartReportsCore.MONTH_NAMES;
+
+  function monthLabel(key) {
+    const value = String(key);
+    const match = value.match(/^(20[0-9]{2})-(0[1-9]|1[0-2])$/);
+    if (match) return (MONTH_NAMES[Number(match[2])] || match[2]) + ' ' + match[1];
+    return MONTH_NAMES[Number(value)] || value;
+  }
   let selectedFiles = [];
   let records = [];
   let fileErrors = [];
@@ -153,7 +160,7 @@
     const collectionMissing = 0;
     const collectionTotal = collectionsGarbage.value + collectionsSewage.value;
     const collectionFullTotal = collectionTotal;
-    const months = Array.from(new Set(unique.flatMap(record => Object.keys(record.monthly || {}).map(Number)))).sort((a, b) => a - b);
+    const months = Array.from(new Set(unique.flatMap(record => Object.keys(record.monthly || {})))).sort(window.SmartReportsCore.compareMonthKeys);
     const monthly = months.map(month => {
       // For each detected month, every administration contributes a value:
       // a blank cell or a missing month pair is zero under the approved rule.
@@ -217,11 +224,11 @@
 
   function renderMonthlyCharts(metrics) {
     const monthly = metrics.monthly;
-    const monthLabels = monthly.map(item => MONTH_NAMES[item.month] || String(item.month));
-    const totalData = monthly.map(item => ({ label: item.month, value: item.total, covered: item.covered }));
+    const monthLabels = monthly.map(item => monthLabel(item.month));
+    const totalData = monthly.map(item => ({ label: monthLabel(item.month), value: item.total, covered: item.covered }));
     $('monthlyTotalChart').innerHTML = drawColumnChart(totalData, '#4c8068', 'إجمالي المحاضر');
     $('monthlyComparisonChart').innerHTML = drawGroupedChart(monthly);
-    $('monthlyTotalNote').textContent = monthly.map(item => `${MONTH_NAMES[item.month] || item.month}: مخلفات ${item.garbageCovered} إدارة / صرف صحي ${item.sewageCovered} إدارة`).join(' • ');
+    $('monthlyTotalNote').textContent = monthly.map(item => `${monthLabel(item.month)}: مخلفات ${item.garbageCovered} إدارة / صرف صحي ${item.sewageCovered} إدارة`).join(' • ');
     $('monthlyComparisonNote').textContent = 'القيم مأخوذة من صف الإجمالي أسفل الأعمدة. الخانات الفارغة، وكذلك الشهر غير الموجود في ملف إدارة، تُحتسب صفرًا.';
   }
 
@@ -248,7 +255,7 @@
       } else {
         svg += `<text x="${x + barW/2}" y="${bottom - 10}" text-anchor="middle" font-size="10" fill="#98a39d">—</text>`;
       }
-      svg += `<text x="${left + i*group + group/2}" y="199" text-anchor="middle" font-size="11" fill="#5f6d65">${safeText(toArabicDigits(MONTH_NAMES[d.label] || d.label))}</text>`;
+      svg += `<text x="${left + i*group + group/2}" y="199" text-anchor="middle" font-size="11" fill="#5f6d65">${safeText(toArabicDigits(d.label))}</text>`;
     });
     svg += '</svg>';
     return svg;
@@ -274,7 +281,7 @@
         const bh = val / max * chartH;
         svg += `<rect x="${x}" y="${bottom - bh}" width="${bw}" height="${Math.max(1,bh)}" rx="3" fill="${color}"/>`;
       });
-      svg += `<text x="${left + i*group + group/2}" y="199" text-anchor="middle" font-size="11" fill="#5f6d65">${safeText(toArabicDigits(MONTH_NAMES[d.month] || d.month))}</text>`;
+      svg += `<text x="${left + i*group + group/2}" y="199" text-anchor="middle" font-size="11" fill="#5f6d65">${safeText(toArabicDigits(monthLabel(d.month)))}</text>`;
     });
     svg += '</svg>';
     return svg;
@@ -328,7 +335,7 @@
     if (records.some(r => r.reconciliation && (Math.abs(r.reconciliation.garbageDifference) > 0.000001 || Math.abs(r.reconciliation.sewageDifference) > 0.000001))) {
       list.push('بعض الإدارات بها فرق بين مجموع الأشهر والإجمالي التراكمي. هذا مؤشر مراجعة وليس حكمًا تلقائيًا بوجود خطأ؛ لأن تاريخ بداية التراكمي قد يختلف عن بداية شهر يونيو.');
     }
-    const allDetectedMonths = [...new Set(records.flatMap(r => r.monthsPresent || []))].sort((a, b) => a - b);
+    const allDetectedMonths = [...new Set(records.flatMap(r => r.monthsPresent || []))].sort(window.SmartReportsCore.compareMonthKeys);
     if (records.some(r => allDetectedMonths.some(month => !(r.monthsPresent || []).includes(month)))) {
       list.push('بعض الملفات لا تحتوي على جميع الأشهر الموجودة في بقية الملفات؛ المنظومة تعرض كل شهر تلقائيًا عند وجود عنوانه، وتحتسب الخانات الفارغة بصفر.');
     }
@@ -864,7 +871,7 @@
       },
       monthly: metrics.monthly.map(item => ({
         month: item.month,
-        label: MONTH_NAMES[item.month] || String(item.month),
+        label: monthLabel(item.month),
         garbage: item.garbage,
         sewage: item.sewage,
         total: item.total
