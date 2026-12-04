@@ -12,11 +12,11 @@
   const numberFmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
 
   function formatNumber(value) {
-    return value == null ? '—' : numberFmt.format(value);
+    return value == null ? '—' : toArabicDigits(numberFmt.format(value));
   }
 
   function formatCurrency(value) {
-    return value == null ? '—' : numberFmt.format(value);
+    return value == null ? '—' : toArabicDigits(numberFmt.format(value));
   }
 
   function toArabicDigits(value) {
@@ -489,10 +489,10 @@
     });
 
     const legendY = chart.y + 1738;
-    pieces.push('<rect x="' + (chart.x + chart.w - 270) + '" y="' + (legendY - 19) + '" width="36" height="36" rx="7" fill="' + c.blue + '"/>');
-    pieces.push(svgText(chart.x + chart.w - 292, legendY + 7, 'المخلفات', 40, c.ink, 'end', 700));
-    pieces.push('<rect x="' + (chart.x + chart.w - 610) + '" y="' + (legendY - 19) + '" width="36" height="36" rx="7" fill="' + c.wine + '"/>');
-    pieces.push(svgText(chart.x + chart.w - 632, legendY + 7, 'الصرف الصحي', 40, c.ink, 'end', 700));
+    pieces.push('<rect x="' + (chart.x + chart.w - 300) + '" y="' + (legendY - 28) + '" width="48" height="48" rx="9" fill="' + c.blue + '"/>');
+    pieces.push(svgText(chart.x + chart.w - 324, legendY + 12, 'المخلفات', 60, c.ink, 'end', 800));
+    pieces.push('<rect x="' + (chart.x + chart.w - 710) + '" y="' + (legendY - 28) + '" width="48" height="48" rx="9" fill="' + c.wine + '"/>');
+    pieces.push(svgText(chart.x + chart.w - 734, legendY + 12, 'الصرف الصحي', 60, c.ink, 'end', 800));
 
     if (!ranked.length) pieces.push(svgText(chart.x + chart.w / 2, chart.y + chart.h / 2, 'لا توجد إدارات لعرضها', 28, c.muted, 'middle', 600));
 
