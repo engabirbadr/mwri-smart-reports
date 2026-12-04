@@ -1033,10 +1033,10 @@
       }
       context.drawImage(
         logoImage,
-        28 * exportScale,
+        22 * exportScale,
         10 * exportScale,
-        190 * exportScale,
-        190 * exportScale
+        210 * exportScale,
+        210 * exportScale
       );
       const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!png) throw new Error('تعذر إنشاء صورة PNG');
