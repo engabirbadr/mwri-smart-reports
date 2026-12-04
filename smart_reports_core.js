@@ -300,8 +300,19 @@
 
     if (!admin) warnings.push('تعذر تحديد اسم الإدارة من اسم الملف وبيانات الورقة');
     if (totalInfo.source === 'missing-total-row') {
-      warnings.push('لم يتم العثور على صف إجمالي واضح؛ تم احتساب الخانات غير المسجلة بصفر، ولم يتم جمع صفوف التفاصيل');
+      warnings.push('لم يتم العثور على صف إجمالي واضح أسفل البيانات؛ تم احتساب القيم الإجمالية غير المتاحة بصفر، ولم يتم جمع صفوف التفاصيل');
     }
+    if (columns.cumulative.garbage == null) warnings.push('عمود إجمالي محاضر المخلفات التراكمي غير موجود؛ احتُسب صفرًا');
+    if (columns.cumulative.sewage == null) warnings.push('عمود إجمالي محاضر الصرف الصحي التراكمي غير موجود؛ احتُسب صفرًا');
+    if (columns.collection.garbage == null || columns.collection.sewage == null) {
+      warnings.push('أحد عمودي المتحصلات غير موجود؛ العمود غير الموجود احتُسب صفرًا');
+    }
+    Object.keys(columns.months).forEach(month => {
+      const pair = columns.months[month];
+      if (pair.garbage == null || pair.sewage == null) {
+        warnings.push('أحد عمودي المحاضر في شهر ' + month + ' غير موجود؛ احتُسب صفرًا');
+      }
+    });
 
     const readPair = pair => ({
       garbage: readColumnTotal(rows, totalRows, pair.garbage, totalInfo.source),
