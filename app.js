@@ -894,11 +894,11 @@
     ]));
     appendSheet(wb, 'التفاصيل الشهرية', monthlyRows, [18, 20, 20, 18, 24, 14]);
 
-    const chartSheetRows = Array.from({ length: 22 }, () => []);
+    const chartSheetRows = Array.from({ length: 25 }, () => []);
     chartSheetRows[0] = ['الرسوم البيانية للمقارنة الشهرية — التقرير حتى ' + reportDateText()];
     chartSheetRows[2] = ['إجمالي المحاضر حسب الشهر'];
     chartSheetRows[2][15] = 'مقارنة محاضر المخلفات والصرف الصحي';
-    chartSheetRows[21] = ['الشهر', 'محاضر المخلفات', 'محاضر الصرف الصحي', 'إجمالي المحاضر'];
+    chartSheetRows[24] = ['الشهر', 'محاضر المخلفات', 'محاضر الصرف الصحي', 'إجمالي المحاضر'];
     metrics.monthly.forEach(item => chartSheetRows.push([
       MONTH_NAMES[item.month] || item.month, item.garbage, item.sewage, item.total
     ]));
@@ -907,7 +907,7 @@
     chartSheet['!rows'] = chartSheet['!rows'] || [];
     chartSheet['!rows'][0] = { hpt: 30 };
     chartSheet['!rows'][2] = { hpt: 25 };
-    chartSheet['!rows'][21] = { hpt: 22 };
+    chartSheet['!rows'][24] = { hpt: 22 };
     chartSheet['!merges'] = chartSheet['!merges'] || [];
     chartSheet['!merges'].push({ s: { r: 0, c: 0 }, e: { r: 0, c: 29 } });
     chartSheet['!merges'].push({ s: { r: 2, c: 0 }, e: { r: 2, c: 14 } });
