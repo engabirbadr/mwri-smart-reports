@@ -9,7 +9,7 @@
   let fileErrors = [];
   let filteredRecords = [];
 
-  const numberFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  const numberFmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
 
   function formatNumber(value) {
     return value == null ? '—' : numberFmt.format(value);
@@ -17,6 +17,10 @@
 
   function formatCurrency(value) {
     return value == null ? '—' : numberFmt.format(value);
+  }
+
+  function toArabicDigits(value) {
+    return String(value == null ? '' : value).replace(/[0-9]/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
   }
 
   function safeText(value) {
@@ -366,6 +370,7 @@
   }
 
   function svgText(x, y, content, size, color, anchor = 'end', weight = 400) {
+    content = toArabicDigits(content);
     // SVG start/end are relative to the writing direction; swap them so callers
     // can use the familiar visual meaning: end = right aligned, start = left aligned.
     const visualAnchor = anchor === 'end' ? 'start' : (anchor === 'start' ? 'end' : 'middle');
@@ -484,10 +489,10 @@
     });
 
     const legendY = chart.y + 1738;
-    pieces.push('<rect x="' + (chart.x + chart.w - 270) + '" y="' + (legendY - 19) + '" width="30" height="30" rx="6" fill="' + c.blue + '"/>');
-    pieces.push(svgText(chart.x + chart.w - 292, legendY + 7, 'المخلفات', 32, c.ink, 'end', 700));
-    pieces.push('<rect x="' + (chart.x + chart.w - 610) + '" y="' + (legendY - 19) + '" width="30" height="30" rx="6" fill="' + c.wine + '"/>');
-    pieces.push(svgText(chart.x + chart.w - 632, legendY + 7, 'الصرف الصحي', 32, c.ink, 'end', 700));
+    pieces.push('<rect x="' + (chart.x + chart.w - 270) + '" y="' + (legendY - 19) + '" width="36" height="36" rx="7" fill="' + c.blue + '"/>');
+    pieces.push(svgText(chart.x + chart.w - 292, legendY + 7, 'المخلفات', 40, c.ink, 'end', 700));
+    pieces.push('<rect x="' + (chart.x + chart.w - 610) + '" y="' + (legendY - 19) + '" width="36" height="36" rx="7" fill="' + c.wine + '"/>');
+    pieces.push(svgText(chart.x + chart.w - 632, legendY + 7, 'الصرف الصحي', 40, c.ink, 'end', 700));
 
     if (!ranked.length) pieces.push(svgText(chart.x + chart.w / 2, chart.y + chart.h / 2, 'لا توجد إدارات لعرضها', 28, c.muted, 'middle', 600));
 
