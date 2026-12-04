@@ -568,12 +568,13 @@
   }
 
 
-  async function embedMinistryLogoInXlsx(xlsxArray) {
+  async function embedMinistryLogoInXlsx(xlsxArray, sheetIndex = 0) {
     if (!window.JSZip) throw new Error('مكتبة JSZip غير محملة؛ تعذّر تضمين شعار الوزارة في Excel.');
     if (!window.MWRI_MINISTRY_LOGO_PNG_BASE64) throw new Error('ملف شعار الوزارة غير محمّل.');
 
     const zip = await window.JSZip.loadAsync(xlsxArray);
-    const sheetPath = 'xl/worksheets/sheet1.xml';
+    const sheetNumber = Math.max(1, Number(sheetIndex) + 1);
+    const sheetPath = 'xl/worksheets/sheet' + sheetNumber + '.xml';
     const sheetFile = zip.file(sheetPath);
     if (!sheetFile) throw new Error('لم يتم العثور على ورقة التقرير الرئيسية داخل ملف Excel.');
 
@@ -593,7 +594,7 @@
     }
     zip.file(sheetPath, sheetXml);
 
-    const sheetRelsPath = 'xl/worksheets/_rels/sheet1.xml.rels';
+    const sheetRelsPath = 'xl/worksheets/_rels/sheet' + sheetNumber + '.xml.rels';
     let sheetRels = zip.file(sheetRelsPath)
       ? await zip.file(sheetRelsPath).async('string')
       : '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
@@ -604,13 +605,13 @@
     }
     zip.file(sheetRelsPath, sheetRels);
 
-    const cx = 762000; // 80 px
-    const cy = 762000;
+    const cx = 952500; // 100 px
+    const cy = 952500;
     const drawingXml = [
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
       '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
       '<xdr:oneCellAnchor>',
-      '<xdr:from><xdr:col>5</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>',
+      '<xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>',
       '<xdr:ext cx="' + cx + '" cy="' + cy + '"/>',
       '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="شعار وزارة الموارد المائية والري"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>',
       '<xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>',
@@ -658,7 +659,9 @@
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     const wb = XLSX.read(bytes, { type: 'array', cellStyles: true });
-    const totalSheet = wb.Sheets.Total || wb.Sheets[wb.SheetNames[0]];
+    const totalSheetName = wb.SheetNames.includes('Total') ? 'Total' : wb.SheetNames[0];
+    const totalSheet = wb.Sheets[totalSheetName];
+    const totalSheetIndex = Math.max(0, wb.SheetNames.indexOf(totalSheetName));
     totalSheet['!rows'] = totalSheet['!rows'] || [];
     totalSheet['!rows'][0] = Object.assign({}, totalSheet['!rows'][0] || {}, { hpt: 33, hpx: 44 });
     totalSheet['!rows'][1] = Object.assign({}, totalSheet['!rows'][1] || {}, { hpt: 33, hpx: 44 });
@@ -750,7 +753,7 @@
         cellStyles: true,
         compression: true
       });
-      const finalBlob = await embedMinistryLogoInXlsx(xlsxArray);
+      const finalBlob = await embedMinistryLogoInXlsx(xlsxArray, totalSheetIndex);
       const url = URL.createObjectURL(finalBlob);
       const link = document.createElement('a');
       link.href = url;
