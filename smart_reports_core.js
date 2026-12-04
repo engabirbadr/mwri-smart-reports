@@ -107,26 +107,43 @@
   function extractMonth(text) {
     const n = normalizeDigits(text);
     const m = n.match(/شهر\s*([0-9]{1,2})/);
-    if (!m) return null;
-    const month = Number(m[1]);
-    return month >= 1 && month <= 12 ? month : null;
+    if (m) {
+      const month = Number(m[1]);
+      return month >= 1 && month <= 12 ? month : null;
+    }
+    const t = normalizeText(n);
+    const names = [
+      ['يناير', 1], ['فبراير', 2], ['مارس', 3], ['ابريل', 4], ['أبريل', 4],
+      ['مايو', 5], ['يونيو', 6], ['يونيه', 6], ['يوليو', 7], ['اغسطس', 8],
+      ['أغسطس', 8], ['سبتمبر', 9], ['اكتوبر', 10], ['أكتوبر', 10],
+      ['نوفمبر', 11], ['ديسمبر', 12]
+    ];
+    const match = names.find(([name]) => t.includes(normalizeText(name)));
+    return match ? match[1] : null;
   }
 
-  function locateColumns(rows, headerIndex) {
+  function locateColumns(rows, headerIndex, totalRows = []) {
     const parent = rows[headerIndex - 1] || [];
     const child = rows[headerIndex] || [];
     const candidates = { months: {}, cumulative: {}, collection: {} };
     let currentParent = '';
+    const totalRowSet = new Set(totalRows);
 
     const numericCoverage = (columnIndex) => {
       let count = 0;
       const start = headerIndex + 1;
       const end = Math.min(rows.length, start + 1500);
       for (let r = start; r < end; r++) {
+        if (totalRowSet.has(r)) continue;
         if (parseNumeric((rows[r] || [])[columnIndex]) != null) count++;
       }
       return count;
     };
+
+    const totalCoverage = (columnIndex) => totalRows.reduce((count, rowIndex) => {
+      const value = (rows[rowIndex] || [])[columnIndex];
+      return count + (value != null && String(value).trim() !== '' ? 1 : 0);
+    }, 0);
 
     for (let c = 0; c < Math.max(parent.length, child.length); c++) {
       const parentCell = parent[c];
@@ -148,10 +165,12 @@
 
     const chooseBest = (list) => {
       if (!list || !list.length) return null;
-      // Some submitted templates repeat a month title. Prefer the matching
-      // column that actually contains numeric values, and keep the leftmost
-      // when coverage is tied (stable and deterministic).
-      return [...list].sort((a, b) => numericCoverage(b) - numericCoverage(a) || a - b)[0];
+      // Repeated headings are ranked by values on the official total row first.
+      return [...list].sort((a, b) =>
+        totalCoverage(b) - totalCoverage(a) ||
+        numericCoverage(b) - numericCoverage(a) ||
+        a - b
+      )[0];
     };
 
     const columns = { months: {}, cumulative: {}, collection: {} };
@@ -169,29 +188,66 @@
   }
 
   function isTotalRow(row) {
-    const firstCells = (row || []).slice(0, 7).map(normalizeText).join(' ');
-    return /الاجمال|المجموع|اجمالي|اجمالى|الاجمالى/.test(firstCells);
+    return (row || []).some(value => /(اجمال|المجموع|total)/.test(normalizeText(value)));
   }
 
-  function sumColumn(rows, startIndex, endIndex, columnIndex) {
-    if (columnIndex == null) return null;
-    let sum = 0;
-    let found = false;
-    for (let r = startIndex; r < endIndex; r++) {
+  function findTotalRows(rows, dataStart, lastNonEmpty) {
+    const explicit = [];
+    for (let r = dataStart; r <= lastNonEmpty; r++) {
+      if (isTotalRow(rows[r] || [])) explicit.push(r);
+    }
+    if (explicit.length) return { rows: explicit, source: 'explicit-total-row' };
+
+    // Some templates put totals in a final numeric row without writing "الإجمالي".
+    const inferred = [];
+    const scanStart = Math.max(dataStart, lastNonEmpty - 12);
+    for (let r = lastNonEmpty; r >= scanStart; r--) {
       const row = rows[r] || [];
-      const value = parseNumeric(row[columnIndex]);
-      if (value != null) { sum += value; found = true; }
+      const hasDetailFields = row.slice(0, 8).some(value =>
+        value != null && String(value).trim() !== ''
+      );
+      const numericCountColumns = row.slice(8).filter(value => parseNumeric(value) != null).length;
+      if (!hasDetailFields && numericCountColumns >= 3) inferred.push(r);
     }
-    return found ? sum : null;
+    if (inferred.length) return { rows: inferred.sort((a, b) => a - b), source: 'unlabelled-bottom-total-row' };
+
+    // If a sheet has only one data row, use that one row as its total source.
+    if (lastNonEmpty === dataStart) return { rows: [lastNonEmpty], source: 'single-data-row' };
+
+    return { rows: [], source: 'missing-total-row' };
   }
 
-  function readColumnTotal(rows, totalIndex, startIndex, endIndex, colIndex) {
-    if (colIndex == null) return null;
-    if (totalIndex != null) {
-      const totalValue = parseNumeric((rows[totalIndex] || [])[colIndex]);
-      if (totalValue != null) return { value: totalValue, source: 'total-row' };
+  function parseSummaryValue(value) {
+    if (value == null) return 0;
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    const raw = normalizeDigits(String(value)).trim();
+    if (!raw || /^[-–—]+$/.test(raw)) return 0;
+    const normalized = normalizeText(raw);
+    if (/^(لا يوجد|لايوجد|لا شيء|لاشيء|صفر)$/.test(normalized)) return 0;
+
+    // In text totals such as "إجمالي شهر 6 قمامة 71", take the final number only.
+    const cleaned = raw.replace(/[٬,]/g, '').replace(/٫/g, '.');
+    const matches = cleaned.match(/-?\d+(?:\.\d+)?/g);
+    if (matches && matches.length) {
+      const number = Number(matches[matches.length - 1]);
+      return Number.isFinite(number) ? number : 0;
     }
-    return { value: sumColumn(rows, startIndex, endIndex, colIndex), source: 'detail-sum' };
+    return 0;
+  }
+
+  function readColumnTotal(rows, totalRows, colIndex, totalSource) {
+    if (colIndex == null) return { value: 0, source: 'missing-column-as-zero' };
+    if (!totalRows || !totalRows.length) return { value: 0, source: 'no-total-row-as-zero' };
+
+    for (const rowIndex of totalRows) {
+      const cell = (rows[rowIndex] || [])[colIndex];
+      if (cell == null || String(cell).trim() === '') continue;
+      return {
+        value: parseSummaryValue(cell),
+        source: (totalSource || 'total-row') + '-row-' + (rowIndex + 1)
+      };
+    }
+    return { value: 0, source: 'blank-total-as-zero' };
   }
 
   function matchAdministration(fileName, sheetName, rows) {
@@ -230,72 +286,49 @@
     const rows = selected.rows;
     const headerIndex = selected.header.rowIndex;
     const dataStart = headerIndex + 1;
+
     let lastNonEmpty = rows.length - 1;
-    while (lastNonEmpty >= dataStart && !(rows[lastNonEmpty] || []).some(v => v != null && String(v).trim() !== '')) lastNonEmpty--;
-
-    let totalIndex = null;
-    for (let r = lastNonEmpty; r >= dataStart; r--) {
-      if (isTotalRow(rows[r])) { totalIndex = r; break; }
+    while (lastNonEmpty >= dataStart && !(rows[lastNonEmpty] || []).some(v => v != null && String(v).trim() !== '')) {
+      lastNonEmpty--;
     }
-    const dataEnd = totalIndex == null ? lastNonEmpty + 1 : totalIndex;
-    const columns = locateColumns(rows, headerIndex);
 
+    const totalInfo = findTotalRows(rows, dataStart, lastNonEmpty);
+    const totalRows = totalInfo.rows;
+    const columns = locateColumns(rows, headerIndex, totalRows);
     const admin = matchAdministration(fileName, selected.sheetName, rows);
     const warnings = [];
+
     if (!admin) warnings.push('تعذر تحديد اسم الإدارة من اسم الملف وبيانات الورقة');
-    if (columns.cumulative.garbage == null || columns.cumulative.sewage == null) {
-      warnings.push('أحد عمودي الإجمالي التراكمي أو كلاهما غير موجود في عناوين الملف');
+    if (totalInfo.source === 'missing-total-row') {
+      warnings.push('لم يتم العثور على صف إجمالي واضح؛ تم احتساب الخانات غير المسجلة بصفر، ولم يتم جمع صفوف التفاصيل');
     }
 
-    const readPair = (pair) => ({
-      garbage: readColumnTotal(rows, totalIndex, dataStart, dataEnd, pair.garbage) || { value: null, source: 'missing-column' },
-      sewage: readColumnTotal(rows, totalIndex, dataStart, dataEnd, pair.sewage) || { value: null, source: 'missing-column' }
+    const readPair = pair => ({
+      garbage: readColumnTotal(rows, totalRows, pair.garbage, totalInfo.source),
+      sewage: readColumnTotal(rows, totalRows, pair.sewage, totalInfo.source)
     });
 
     const cumulativeRead = readPair(columns.cumulative);
+    const collectionRead = readPair(columns.collection);
 
-    // Working rule confirmed by the user: an empty/unrecorded collection amount is zero.
-    // Keep cumulative values distinct: an absent cumulative value remains unknown, not zero.
-    const readCollectionValue = (columnIndex) => {
-      if (columnIndex == null) return { value: 0, source: 'missing-collection-column-as-zero' };
-      const read = readColumnTotal(rows, totalIndex, dataStart, dataEnd, columnIndex);
-      if (!read || read.value == null) return { value: 0, source: 'blank-collection-as-zero' };
-      return read;
-    };
-    const collectionRead = {
-      garbage: readCollectionValue(columns.collection.garbage),
-      sewage: readCollectionValue(columns.collection.sewage)
-    };
-
-    if (cumulativeRead.garbage.value == null) warnings.push('قيمة التراكمي للقمامة غير متاحة رقميًا');
-    if (cumulativeRead.sewage.value == null) warnings.push('قيمة التراكمي للصرف الصحي غير متاحة رقميًا');
     const monthly = {};
     Object.keys(columns.months).map(Number).sort((a, b) => a - b).forEach(month => {
       monthly[month] = readPair(columns.months[month]);
     });
 
     const monthsPresent = Object.keys(monthly).map(Number).sort((a, b) => a - b);
-    for (const month of [6, 7, 8, 9, 10, 11]) {
-      if (!monthly[month]) warnings.push(`بيانات شهر ${month} غير موجودة في الملف`);
-      else if (monthly[month].garbage.value == null || monthly[month].sewage.value == null) warnings.push(`قيمة أحد نوعي المحاضر في شهر ${month} غير متاحة رقميًا`);
-    }
-
-    const monthlyGarbage = monthsPresent.every(m => monthly[m].garbage.value != null)
-      ? monthsPresent.reduce((s, m) => s + (monthly[m].garbage.value || 0), 0) : null;
-    const monthlySewage = monthsPresent.every(m => monthly[m].sewage.value != null)
-      ? monthsPresent.reduce((s, m) => s + (monthly[m].sewage.value || 0), 0) : null;
+    const monthlyGarbage = monthsPresent.reduce((sum, month) => sum + (monthly[month].garbage.value || 0), 0);
+    const monthlySewage = monthsPresent.reduce((sum, month) => sum + (monthly[month].sewage.value || 0), 0);
 
     let reconciliation = null;
-    if ([6, 7, 8, 9, 10, 11].every(m => monthly[m] && monthly[m].garbage.value != null && monthly[m].sewage.value != null) &&
-        cumulativeRead.garbage.value != null && cumulativeRead.sewage.value != null) {
-      const mg = [6, 7, 8, 9, 10, 11].reduce((s, m) => s + (monthly[m].garbage.value || 0), 0);
-      const ms = [6, 7, 8, 9, 10, 11].reduce((s, m) => s + (monthly[m].sewage.value || 0), 0);
+    if (monthsPresent.length) {
       reconciliation = {
-        garbageDifference: mg - cumulativeRead.garbage.value,
-        sewageDifference: ms - cumulativeRead.sewage.value
+        garbageDifference: monthlyGarbage - cumulativeRead.garbage.value,
+        sewageDifference: monthlySewage - cumulativeRead.sewage.value
       };
-      if (Math.abs(reconciliation.garbageDifference) > 0.000001 || Math.abs(reconciliation.sewageDifference) > 0.000001) {
-        warnings.push('يوجد فرق حسابي بين مجموع الأشهر والإجمالي التراكمي؛ يلزم مراجعته مع مراعاة أن بداية التراكمي قد تختلف عن بداية شهر يونيو');
+      if (Math.abs(reconciliation.garbageDifference) > 0.000001 ||
+          Math.abs(reconciliation.sewageDifference) > 0.000001) {
+        warnings.push('يوجد فرق بين مجموع الأشهر المتاحة والإجمالي التراكمي؛ راجعي الفترة وبداية التراكمي قبل اعتبار الفرق خطأ');
       }
     }
 
@@ -306,7 +339,9 @@
       adminName: admin ? admin.name : null,
       headerRow: headerIndex + 1,
       dataStartRow: dataStart + 1,
-      totalRow: totalIndex == null ? null : totalIndex + 1,
+      totalRow: totalRows.length ? totalRows[0] + 1 : null,
+      totalRows: totalRows.map(index => index + 1),
+      totalRowSource: totalInfo.source,
       columns,
       monthsPresent,
       cumulative: {
@@ -321,7 +356,7 @@
         garbageSource: collectionRead.garbage.source,
         sewageSource: collectionRead.sewage.source
       },
-      monthly: Object.fromEntries(Object.entries(monthly).map(([m, pair]) => [m, {
+      monthly: Object.fromEntries(Object.entries(monthly).map(([month, pair]) => [month, {
         garbage: pair.garbage.value,
         sewage: pair.sewage.value,
         garbageSource: pair.garbage.source,
