@@ -417,14 +417,14 @@
     const maxTotal = Math.max(1, ...ranked.map(item => item.total));
 
     const pieces = [
-      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="إنفوجرافيك تنفيذي لمحاضر المخلفات والصرف الصحي">',
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="إنفوجرافيك تنفيذي لمحاضر المخلفات والصرف الصحي">',
       '<defs>',
       '<linearGradient id="mwriHeader" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0C514E"/><stop offset="1" stop-color="#087F78"/></linearGradient>',
       '<filter id="mwriShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#173D59" flood-opacity=".09"/></filter>',
       '</defs>',
       '<rect width="' + w + '" height="' + h + '" fill="' + c.paper + '"/>',
       '<rect x="0" y="0" width="' + w + '" height="230" fill="url(#mwriHeader)"/>',
-      '<image href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" x="20" y="5" width="220" height="220" preserveAspectRatio="xMidYMid meet"/>',
+      '<image href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" xlink:href="' + (window.MWRI_MINISTRY_LOGO_DATA_URL || '') + '" x="28" y="10" width="190" height="190" preserveAspectRatio="xMidYMid meet"/>',
       svgText(3135, 55, 'وزارة الموارد المائية والري', 34, '#DCECF1', 'end', 650),
       svgText(3135, 125, 'تقرير محاضر إلقاء القمامة والمخلفات والصرف الصحي', 66, '#FFFFFF', 'end', 800),
       svgText(3135, 175, 'داخل المجاري المائية أو على الجسور — منذ صدور المنشور الوزاري حتى ' + getPeriodText(), 36, '#E2F2F1', 'end', 500),
@@ -515,13 +515,29 @@
 
     const infoX = side.x + side.w - 40;
     const infoItems = [
-      { y: side.y + 225, color: c.teal, text: 'إدارات بها محاضر: ' + active + ' (' + (active / denominator * 100).toFixed(1) + '٪)' },
-      { y: side.y + 305, color: '#8798A7', text: 'إدارات دون محاضر مسجلة: ' + noCases + ' (' + (noCases / denominator * 100).toFixed(1) + '٪)' },
-      { y: side.y + 385, color: c.blue, text: 'إجمالي الإدارات المدرجة: ' + ranked.length }
+      {
+        y: side.y + 215,
+        color: c.teal,
+        label: 'إدارات بها محاضر',
+        value: formatNumber(active) + ' إدارة — ' + toArabicDigits((active / denominator * 100).toFixed(1)) + '٪'
+      },
+      {
+        y: side.y + 310,
+        color: '#8798A7',
+        label: 'إدارات دون محاضر مسجلة',
+        value: formatNumber(noCases) + ' إدارة — ' + toArabicDigits((noCases / denominator * 100).toFixed(1)) + '٪'
+      },
+      {
+        y: side.y + 405,
+        color: c.blue,
+        label: 'إجمالي الإدارات المدرجة',
+        value: formatNumber(ranked.length) + ' إدارة عامة'
+      }
     ];
     infoItems.forEach(item => {
-      pieces.push('<rect x="' + (side.x + 505) + '" y="' + (item.y - 18) + '" width="20" height="20" rx="4" fill="' + item.color + '"/>');
-      pieces.push(svgText(infoX, item.y, item.text, 38, c.ink, 'end', 650));
+      pieces.push('<rect x="' + (side.x + 938) + '" y="' + (item.y - 18) + '" width="20" height="20" rx="4" fill="' + item.color + '"/>');
+      pieces.push(svgText(side.x + 910, item.y, item.label, 32, c.ink, 'end', 700));
+      pieces.push(svgText(side.x + 505, item.y + 38, item.value, 28, c.muted, 'start', 700));
     });
 
     pieces.push('<line x1="' + (side.x + 30) + '" y1="' + (side.y + 495) + '" x2="' + (side.x + side.w - 30) + '" y2="' + (side.y + 495) + '" stroke="' + c.line + '" stroke-width="2"/>');
