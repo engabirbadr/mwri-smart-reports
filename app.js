@@ -904,7 +904,7 @@
       return;
     }
     const periodValue = $('periodDate').value || '';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(periodValue)) {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(periodValue)) {
       showError('حددي تاريخ التقرير أولًا حتى يتم نشره في ملف الشهر الصحيح.');
       return;
     }
@@ -916,51 +916,60 @@
     }
 
     const reportKey = periodValue.slice(0, 7);
-    const path = 'reports/' + reportKey + '.json';
-    const apiUrl = 'https://api.github.com/repos/engabirbadr/mwri-shared-reports/contents/' + path;
     const button = $('publishPublicReportBtn');
+    const apiBase = 'https://api.github.com/repos/engabirbadr/mwri-shared-reports/contents/';
     button.disabled = true;
-    setStatus('جارٍ التحقق من صلاحية النشر وتجهيز التقرير...');
+    setStatus('جارٍ تجهيز التقرير وتحديث الأرشيف الشهري والرابط الثابت...');
     try {
       const headers = {
         'Accept': 'application/vnd.github+json',
         'Authorization': 'Bearer ' + token,
         'X-GitHub-Api-Version': '2022-11-28'
       };
-      let existingSha = null;
-      const current = await fetch(apiUrl + '?ref=main', { method: 'GET', headers });
-      if (current.ok) {
-        const currentData = await current.json();
-        existingSha = currentData.sha || null;
-      } else if (current.status !== 404) {
-        const detail = await current.json().catch(() => ({}));
-        throw new Error(detail.message || ('تعذر التحقق من الملف الحالي (' + current.status + ').'));
-      }
-
       const jsonText = JSON.stringify(buildPublicReportData(), null, 2);
       const bytes = new TextEncoder().encode(jsonText);
       let binary = '';
       bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-      const payload = {
-        message: 'Publish monthly public report ' + reportKey,
-        content: btoa(binary),
-        branch: 'main'
-      };
-      if (existingSha) payload.sha = existingSha;
+      const encodedContent = btoa(binary);
 
-      const response = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(result.message || ('فشل النشر (' + response.status + ').'));
+      async function saveReportFile(path, message) {
+        const apiUrl = apiBase + path;
+        let existingSha = null;
+        const current = await fetch(apiUrl + '?ref=main', { method: 'GET', headers });
+        if (current.ok) {
+          const currentData = await current.json();
+          existingSha = currentData.sha || null;
+        } else if (current.status !== 404) {
+          const detail = await current.json().catch(() => ({}));
+          throw new Error('تعذر التحقق من ' + path + ': ' + (detail.message || current.status));
+        }
+
+        const payload = {
+          message,
+          content: encodedContent,
+          branch: 'main'
+        };
+        if (existingSha) payload.sha = existingSha;
+
+        const response = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error('تعذر تحديث ' + path + ': ' + (result.message || response.status));
+        }
       }
-      setStatus('تم نشر تقرير ' + reportKey + ' في مستودع العرض. قد يستغرق تحديث صفحة GitHub Pages دقيقة أو دقيقتين.');
-      alert('تم إرسال التقرير إلى موقع العرض بنجاح. رابط التقرير:\\nhttps://engabirbadr.github.io/mwri-shared-reports/?report=' + reportKey);
+
+      // Keep the monthly archive and also update the stable "latest report" file.
+      await saveReportFile('reports/' + reportKey + '.json', 'Publish monthly public report ' + reportKey);
+      await saveReportFile('report.json', 'Update latest public pollution report ' + reportKey);
+
+      setStatus('تم نشر تقرير ' + reportKey + ' وتحديث رابط عرض المدير الثابت. سيظهر التحديث بعد اكتمال نشر GitHub Pages.');
+      alert('تم نشر التقرير وتحديث رابط المدير الثابت بنجاح.\\nالرابط الثابت: https://engabirbadr.github.io/mwri-shared-reports/\\nرابط أرشيف الشهر: https://engabirbadr.github.io/mwri-shared-reports/?report=' + reportKey);
     } catch (error) {
-      showError('تعذر نشر التقرير: ' + (error.message || error) + ' — راجعي صلاحية Contents: Read and write للمفتاح.');
+      showError('تعذر إكمال نشر التقرير: ' + (error.message || error) + ' — راجعي صلاحية Contents: Read and write للمفتاح. إذا تم حفظ الملف الشهري قبل ظهور الخطأ، يمكن الوصول إليه مؤقتًا من رابط الشهر.');
     } finally {
       button.disabled = false;
     }
