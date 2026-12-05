@@ -1173,7 +1173,7 @@
       if (!png) throw new Error('تعذر إنشاء صورة PNG');
       const link = document.createElement('a');
       link.href = URL.createObjectURL(png);
-      link.download = `الإنفوجرافيك_التنفيذي_${$('periodDate').value || 'التقرير'}.png`;
+      link.download = 'تقرير محاضر التلوث والمخلفات.png';
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1500);
     } catch (error) {
