@@ -904,7 +904,7 @@
       return;
     }
     const periodValue = $('periodDate').value || '';
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(periodValue)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(periodValue)) {
       showError('حددي تاريخ التقرير أولًا حتى يتم نشره في ملف الشهر الصحيح.');
       return;
     }
