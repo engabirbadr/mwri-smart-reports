@@ -112,6 +112,17 @@
       <div class="error-box" id="errorBox"></div>
     </section>
 
+    <section class="panel" style="margin-top:14px">
+      <div class="panel-head"><h2 class="panel-title">حماية التقارير المنشورة</h2><span class="subtle">لا يتطلب رفع ملفات Excel</span></div>
+      <p class="subtle" style="margin:0 0 10px">أدخلي مفتاح GitHub المستخدم للنشر، ثم اضغطي على زر التشفير لحماية التقارير الموجودة بالفعل على موقع العرض.</p>
+      <label class="subtle" for="githubPublishToken" style="display:block;width:100%;margin-top:10px">مفتاح النشر الخاص بمستودع العرض (يُستخدم في هذه الجلسة فقط)</label>
+      <input id="githubPublishToken" type="password" autocomplete="off" placeholder="الصقي مفتاح GitHub هنا" style="width:min(100%,520px);padding:10px;border:1px solid var(--line);border-radius:8px">
+      <div class="actions" style="margin-top:10px">
+        <button class="btn btn-light" id="protectPublishedReportsBtn" type="button">تشفير التقارير المنشورة حاليًا (مرة واحدة)</button>
+        <span id="protectPublishedReportsStatus" class="subtle" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
     <section class="dashboard" id="dashboard">
       <div class="panel-head"><h2 class="panel-title">الملخص التنفيذي</h2><span class="subtle" id="reportPeriodLabel">التقرير حتى 30 نوفمبر 2026</span></div>
       <div class="kpis">
@@ -146,11 +157,7 @@
           <button class="btn btn-light" id="printBtn" type="button">طباعة / حفظ PDF</button>
           <button class="btn btn-gold" id="exportExcelBtn" type="button">تصدير التقرير النهائي Excel</button>
           <button class="btn btn-light" id="exportPublicJsonBtn" type="button">تنزيل بيانات التقرير (JSON)</button>
-          <label class="subtle" for="githubPublishToken" style="display:block;width:100%;margin-top:10px">مفتاح النشر الخاص بمستودع العرض (يُستخدم في هذه الجلسة فقط)</label>
-          <input id="githubPublishToken" type="password" autocomplete="off" placeholder="الصقي مفتاح GitHub هنا" style="width:min(100%,520px);padding:10px;border:1px solid var(--line);border-radius:8px">
           <button class="btn btn-primary" id="publishPublicReportBtn" type="button">نشر التقرير تلقائيًا على موقع العرض</button>
-          <button class="btn btn-light" id="protectPublishedReportsBtn" type="button">تشفير التقارير المنشورة حاليًا (مرة واحدة)</button>
-          <span id="protectPublishedReportsStatus" class="subtle" role="status" aria-live="polite"></span>
         </div>
       </section>
     </section>
