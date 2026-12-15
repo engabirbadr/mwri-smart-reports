@@ -1,0 +1,10 @@
+*.xlsx
+*.xls
+*.xlsm
+*.rar
+*.7z
+*.zip
+*.csv
+*.json
+user-data/
+reports/
