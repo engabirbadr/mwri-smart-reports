@@ -971,7 +971,8 @@
     };
     button.disabled = true;
     status.textContent = 'جارٍ فحص ملفات التقارير المنشورة...';
-    hideError();
+    $('errorBox').style.display = 'none';
+    $('errorBox').textContent = '';
     try {
       const paths = ['report.json'];
       const archiveResponse = await fetch(apiBase + 'reports?ref=main', { headers });
